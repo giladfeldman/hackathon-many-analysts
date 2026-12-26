@@ -146,6 +146,14 @@ def rscript():
     places = [os.path.join(os.environ.get(v, ""), "R", "R-*", "bin", exe) for v in ("ProgramFiles", "LOCALAPPDATA")] if os.name == "nt" else []
     places += [os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "R", "R-*", "bin", exe)] if os.name == "nt" else [
         "/Library/Frameworks/R.framework/Resources/bin/Rscript", "/opt/homebrew/bin/Rscript", "/usr/local/bin/Rscript"]
+    if os.name == "nt":                                    # R in a folder of the person's own choice: its installer leaves a note
+        import winreg
+        for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                with winreg.OpenKey(root, r"Software\R-core\R") as k:
+                    places.append(glob.escape(os.path.join(winreg.QueryValueEx(k, "InstallPath")[0], "bin", exe)))
+            except OSError:
+                pass
     version = lambda p: [int(n) for n in re.findall(r"\d+", p.split("R-")[-1])[:3]]  # noqa: E731
     found = sorted((p for g in places for p in glob.glob(g)), key=version)
     return shutil.which("Rscript") or (found[-1] if found else None)

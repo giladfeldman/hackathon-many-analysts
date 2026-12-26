@@ -1,7 +1,7 @@
 {
  "version": "1.0",
  "files": {
-  "tools/check.py": "970cf79feef7a3b6ae06121f4a48797509a3d6c7c1e58b0425b549bcc4912731",
+  "tools/check.py": "d2d458a2afd42a61bcb734e75b40a0a770ae4f18917142d9a41133edba834642",
   "tools/words.json": "f2c3bbd726123caab66ba7d32021ce8cc554248edefdee4b079ba464627ad237",
   "tools/build_zip.py": "3340d5313eb7f8f748325a5b59fa48575dc329b8beef410e4e5c954bd344019e",
   "tools/word_copies.py": "3778d2bf5d551c6183c672e3215b42f407793121bba3be5c52904107c60f3c7e",

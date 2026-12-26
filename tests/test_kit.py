@@ -238,4 +238,20 @@ def test_downloads_use_this_computers_address_and_get_time(kit):
             'cat(kit_repos(), ""); cat(getOption("timeout"))')
     r = subprocess.run([shutil.which("Rscript"), "-e", code], cwd=kit, capture_output=True, text=True, encoding="utf-8")
     assert r.stdout.split() == ["https://cloud.r-project.org", "https://github.com", "900"], r.stdout + r.stderr
-    assert '"gh"' in (kit / "tools/pandoc.R").read_text(encoding="utf-8")      # the pandoc package cannot download without it
+
+
+def test_pandoc_can_be_downloaded_without_asking_github_for_a_list(kit, tmp_path):
+    code = 'source("tools/kitlib.R"); source("tools/pandoc.R"); kit_get_pandoc(); cat(kit_own_pandoc(), as.character(rmarkdown::pandoc_version()))'
+    r = subprocess.run([shutil.which("Rscript"), "-e", code], cwd=kit, capture_output=True, text=True, encoding="utf-8", env={**os.environ, "R_USER_DATA_DIR": str(tmp_path / "Jörg data")})
+    assert r.stdout.strip().endswith("TRUE 3.15"), r.stdout + r.stderr
+
+
+def test_r_in_an_unusual_folder_is_found(monkeypatch):
+    if os.name != "nt":
+        return                      # only the Windows installer leaves this note
+    monkeypatch.syspath_prepend(str(ROOT / "kit"))
+    import menu
+    for v in ("ProgramFiles", "LOCALAPPDATA"):
+        monkeypatch.setenv(v, "C:\\nowhere")
+    monkeypatch.setenv("PATH", "")
+    assert menu.rscript() and menu.rscript().lower().endswith("rscript.exe")

@@ -1,6 +1,6 @@
 # What was tested, and what was not
 
-Version 1.0.0. The zip offered for download has SHA-256: 000f4f40d49c635bf72297115c3342f8e0c9f5b567e2aa9d8e253f878a429ca2
+Version 1.0.0. The zip offered for download has SHA-256: e4ddfeea20c016afd3101f8619a05e1b03b6ca0ecb3571ff671e42e8ab5060cd
 
 | What | Where | How we know | Result | Date |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@ Version 1.0.0. The zip offered for download has SHA-256: 000f4f40d49c635bf722971
 | `LEARN.md` followed by a beginner without an AI, and by a free AI on its own | Windows 11 | SIMULATED-LEARNER, on the version before the last corrections | both finished; two counting errors and unclear steps found and corrected | 2026-12-26 |
 | A learner who makes mistakes: skips steps, breaks the code, changes the locked plan | Windows 11 | SIMULATED-LEARNER, on the version before the last corrections | 8 problems found and corrected | 2026-12-26 |
 | `TEACH.md` followed by a teacher who prepares a class | Windows 11 | SIMULATED-LEARNER, on the version before the last corrections | the 3-hour plan works; class picture, 90-minute plan and hand-in rules corrected | 2026-12-26 |
-| First start with R but without RStudio and without any added package: the kit installs what it needs, up to the finished Word file | clean Linux (R 4.4.2, a container) | STAND-IN for a new Windows or Mac computer | passed after three corrections: own download address, missing helper package, longer time limit for downloads | 2026-12-26 |
+| First start with R but without RStudio and without any added package: the kit installs what it needs, up to the finished Word file | clean Linux (R 4.4.2, a container) | STAND-IN for a new Windows or Mac computer | passed after corrections: own download address, longer time limit, and pandoc straight from its maker | 2026-12-26 |
 | First start without R | clean Linux (a container) | STAND-IN | says what to install and opens the guide | 2026-12-26 |
 | The same on a new Windows or Mac computer | | NOT RUN | | |
 | The three figures with BetterGG | | NOT RUN | | |

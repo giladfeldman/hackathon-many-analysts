@@ -585,7 +585,7 @@ def run_tests(r):
             continue
         out = p.stdout + p.stderr
         if p.returncode:
-            yield f"test '{t['name']}' failed: ...{out.strip()[-600:]}"
+            yield f"test '{t['name']}' failed: ...{out.strip()[-60_000 if os.environ.get('CI') else -600:]}"
         elif SKIPPED.search(out):
             yield f"test '{t['name']}' skipped something: {SKIPPED.search(out).group(0)}"
 
