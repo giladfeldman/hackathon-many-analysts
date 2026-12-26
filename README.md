@@ -2,8 +2,6 @@
 
 A free hackathon from the course *AI for (better) metascience*. Do it alone or teach it.
 
-> **Not ready to use yet: it is being tested, and there is no download.** The tests on fresh Mac and Windows computers come first. An earlier version was used in a class.
-
 **The lesson:** careful people who ask one question of one table of numbers can get different answers, because they make different reasonable choices; a plan written down first keeps you from picking the answer you like.
 
 | Time | Level | Cost | You need |
@@ -29,7 +27,7 @@ Part of a pay gap could then be years, not sex. "Holding years equal" means comp
 does that for all people at once. You read R code in this hackathon, but you never have to write it from nothing.
 
 ## Start here
-- **Learning alone:** once it is released, download the zip from the latest release on this page, unpack it, and open `LEARN.docx`.
+- **Learning alone:** download the zip from the latest release on this page, unpack it, and open `LEARN.docx`.
 - **Teaching:** read `TEACH.md`. Slides with notes are in `slides/`, answers in `answers/`.
 - **Improving it:** report a problem or an idea with the *Issues* button, or read `CONTRIBUTING.md` on the project's web page.
 

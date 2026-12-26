@@ -6,7 +6,8 @@ What does not work, who notices it, and what you can do meanwhile. Report anothe
 None known.
 
 ## Worth fixing
-- **Not tried on a Mac yet**, and the first installation of R packages was tried on a clean Linux system, not on a new Windows or Mac computer. Mac users notice it first. Meanwhile: if the menu does not start, open the R scripts in RStudio, as `LEARN` describes, and tell us what you saw.
+- **The AI steps were not tried on a Mac.** All steps without an AI were, on two Macs. If an AI step stops there, choose *without the AI* in the menu, and tell us what you saw.
+- **Nobody has used this version in a class yet.** An earlier version was. If you teach it, `TEACH.md` ends with five short questions for you.
 
 ## Small
 - **The note that compares text and code reads words, not meaning.** It can warn about a plan that is right, or miss a contradiction. You decide.

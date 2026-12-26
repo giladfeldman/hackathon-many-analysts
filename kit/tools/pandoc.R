@@ -57,7 +57,7 @@ kit_get_pandoc <- function() {
   f <- if (.Platform$OS.type == "windows") "windows-x86_64.zip" else if (Sys.info()[["sysname"]] == "Darwin") {
     if (arm) "arm64-macOS.zip" else "x86_64-macOS.zip" } else if (arm) "linux-arm64.tar.gz" else "linux-amd64.tar.gz"
   part <- file.path(tempdir(), f)
-  url <- sprintf("https://github.com/jgm/pandoc/releases/download/%s/pandoc-%s-%s", PANDOC, PANDOC, f)
+  url <- sprintf("%s/download/%s/pandoc-%s-%s", "https://github.com/jgm/pandoc/releases", PANDOC, PANDOC, f)
   whole <- function() file.exists(part) && file.size(part) == PANDOC_SIZES[[f]] &&
     (!exists("sha256sum", asNamespace("tools")) || getExportedValue("tools", "sha256sum")(part) == PANDOC_FILES[[f]])      # R 4.5 and newer can compare the SHA-256
   for (try in 1:3) {                                             # a weak connection can break off half-way
