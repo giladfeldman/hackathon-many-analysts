@@ -1,0 +1,238 @@
+# The slides as text: change this file, then run python slides/system/build_deck.py slides/deck.yaml. Format: slides/system/HOW-TO.md
+title: "Many analysts: a hackathon about choices in data analysis"
+file: deck
+slides:
+  - kind: opening
+    title: One dataset, one question, how many answers?
+    subtitle: "Many analysts: a hackathon about choices in data analysis"
+    picture: {file: dots.png, source: made for this course, licence: AGPL-3.0,
+              alt: "32 dots on a line, one per analysis, spread from a 12 percent gap on the left to a 4 percent gap on the right, in separate clusters."}
+    notes: >
+      Welcome. Today is about one table of numbers and one question. Everyone gets the same data. Ask: if we all analyse it
+      carefully, will we agree? Do not answer it yet. The dots are real results you will meet again at the end.
+  - kind: question
+    title: 29 teams, the same data. Did they agree?
+    split: 50
+    left:
+      - big: {value: 20 teams, mark: circle, text: found that players with darker skin get more red cards}
+      - big: {value: 9 teams, colour: blue, text: found no clear difference}
+      - text: {text: "All were researchers, with the same football data and the same question.", size: 22}
+    right:
+      - picture: {file: teams.png, source: made for this course, licence: AGPL-3.0,
+                  alt: "29 circles, one per team: 20 filled red circles and 9 open blue circles."}
+    foot: "Silberzahn et al. (2018), doi.org/10.1177/2515245917747646"
+    notes: >
+      Two minutes. Read the question first and let people guess. Then the numbers: 29 teams, 61 analysts, one data set about football
+      players. 20 teams reported a statistically significant positive effect, 9 did not. Ask: who made a mistake? Collect two or three
+      ideas and leave them open. The usual answer is that nine teams did it badly; the study could not explain the differences that
+      way. Learning alone: write your own explanation in MY-NOTES.txt.
+  - kind: predict
+    time: 2 min
+    title: Are women professors paid less here?
+    split: 47
+    left:
+      - big: {value: "____ %", size: 88}
+      - text: {text: "less, or more, than men? Write your number now, and how sure you are.", size: 26}
+    right:
+      - picture: {file: people.png, source: made for this course, licence: AGPL-3.0,
+                  alt: "397 dots, one per professor; the first 39 are highlighted for the women.",
+                  caption: "**39 women**, 358 men, one US college, 2008–09"}
+    foot: "Data: Salaries, R package carData"
+    notes: >
+      Step 1.1. Give two minutes of silence. Everyone starts the kit, chooses 1.1, and writes one number and one word for how sure they
+      are in MY-NOTES.txt, before seeing any result. The table is Salaries from the R package carData: one US college, nine-month
+      salaries, 2008-09. Point out the small group: 39 women.
+  - kind: goals
+    title: After this you can do four things
+    body:
+      - table:
+          - [You can, You show it by]
+          - [find errors in a plan, "a list with the line, and your false alarms"]
+          - [judge an AI reviewer, "accept or reject, with what you opened"]
+          - [lock a plan before the data, a locked file and one choice explained]
+          - [read many analyses at once, naming the choice that matters most]
+    notes: >
+      One minute. These are things others can see you do. Nobody needs to code: you read code and change a line or two. The day has
+      four parts, and you can stop after each one with something finished.
+  - kind: idea
+    title: Repair the plan before you see the answer
+    body:
+      - steps:
+          - [Shuffled data, "sentences and code work, the numbers mean nothing"]
+          - [Lock, a later change can be seen]
+          - [Real data, one word changes and the paper fills itself]
+    foot: "This is a preregistration in which the whole paper is written first"
+    notes: >
+      Three minutes. If you repair an analysis while you can see the result, you cannot know whether you repaired it or steered it. So the
+      kit starts with shuffled data: the same columns, every column in random order. Ask: why not simply promise not to look? Usual
+      wrong idea: the lock makes the plan good. It does not. It only shows what was decided before the data were seen.
+  - kind: do
+    time: 15 min
+    title: Read the plan that an AI wrote
+    body:
+      - steps:
+          - [Make it, "step 1.2: a Word file appears"]
+          - [Read, "the paper, from abstract to references"]
+          - [Look inside, "find one number and the code that made it"]
+    finish: "**Done: you can point to a sentence and to the line of code behind it.**"
+    notes: >
+      Fifteen minutes. Two files open: the Word file and PREREG.Rmd, which holds text and code. Walk around and ask one person: where does
+      the 39 come from? Usual wrong answer: somebody typed it. The code counts it. If the Word file does not appear, the usual cause is
+      that R is missing; let that person work next to a neighbour and install it in the meantime.
+  - kind: do
+    time: 10 min, no AI
+    title: Find the planted errors alone, before any AI
+    body:
+      - steps:
+          - [Read, the draft and the code]
+          - [Compare, "plan with code, numbers with data, references with sources"]
+          - [Write, "one problem per line, with your fix, in your review file"]
+    finish: "**Done: 3 problems, each with a fix.**  Stuck? Open the answers folder."
+    notes: >
+      Step 2.1. Ten minutes, no AI, on purpose: your own list is what you compare the AI against later. Errors are in the text and in
+      the code. If someone is stuck after five minutes, point to one place: compare the paragraph Analysis Plan with the line that
+      starts with fit. Anyone may stop here or open the answers folder at any time.
+  - kind: demo
+    time: 10 min
+    title: Now ask two AI reviewers
+    body:
+      - paste: Read REVIEW-A-PROMPT.txt and do exactly what it says.
+      - text: {text: "**A real answer:** “The data hold 398 professors” is a hand-typed number and it is wrong: salaries.csv has 397 rows.", size: 22}
+      - text: {text: "No AI today? Answer **n**: the kit has a finished review of this plan.", size: 22}
+    foot: "Shortened from a review by a free AI model, 26 December 2026: answers/example-review.txt"
+    notes: >
+      Step 2.2. Open REVIEW-A-PROMPT.txt once and show what the AI is asked to do. The menu sends it, one to five minutes per reviewer. While
+      it runs, everyone marks the least certain point on their own list. A whole room shares one internet address, so a free model may stop
+      for everybody: take the next model the menu offers, or answer n and judge the finished review. In our own test, two free models each
+      found all six planted errors, and added points that were a matter of taste.
+  - kind: check
+    time: 5 min
+    title: Error, or false alarm?
+    body:
+      - table:
+          - [In the plan, "Error?"]
+          - ["gap = 100 × (exp(b) − 1)%", "?"]
+          - ["Table 1: “Salary in Dollars”", "?"]
+          - ["“When 29 teams analysed one data set …”", "?"]
+          - ["The simulated result makes no sense", "?"]
+    notes: >
+      Five minutes, by show of hands or alone on paper, then open the place in the file. Only the second is an error: the model uses the
+      logarithm of salary, so the caption is wrong. The formula is right; it turns a difference in logs into a percentage. The 29 teams are real.
+      The simulated result is meant to make no sense. Usual wrong idea: flagging more is safer. Repairing something that was right does damage.
+  - kind: reveal
+    title: Six errors were planted
+    body:
+      - table:
+          - [Where, What was wrong]
+          - [model line, "years of service instead of years since PhD; no rank"]
+          - [abstract, "the result was typed, not computed"]
+          - [references, Hendricks & Olafsson (2017) does not exist]
+          - [decision rule, "p < .10 in the code, .05 in the plan"]
+          - [data, "398 professors; there are 397"]
+          - [Table 1, "dollars in the caption, log salary in the model"]
+    notes: >
+      Step 2.4, five minutes. Everyone fills in RATING.txt: who caught what, me or the AI? Ask for hands: who found the source that does not
+      exist? How did you check? Then ask about false alarms, your own and the AI's, and praise a well-reasoned "this is fine". Do not
+      rank people. Learning alone: compare your list from step 2.1 with the AI's, point by point.
+  - kind: idea
+    title: Should you compare people of the same rank?
+    split: 40
+    left:
+      - lead: {heading: Leave rank out, text: "The gap including pay lost through slower promotion"}
+      - at: 2.2
+        lead: {heading: Hold rank equal, colour: blue, text: "The gap within a rank; slower promotion no longer counts"}
+    right:
+      - diagram:
+          boxes:
+            - {id: sex1, text: Sex, x: 0, y: .9}
+            - {id: pay1, text: Salary, x: 100, y: .9}
+            - {id: rank1, text: Rank, x: 50, y: 0, colour: red}
+            - {id: sex2, text: Sex, x: 0, y: 3.1}
+            - {id: pay2, text: Salary, x: 100, y: 3.1}
+            - {id: rank2, text: Rank, x: 50, y: 2.2, colour: paleblue}
+          arrows:
+            - {from: sex1, to: pay1}
+            - {from: sex1, to: rank1, colour: red}
+            - {from: rank1, to: pay1, colour: red}
+            - {from: sex2, to: pay2}
+    notes: >
+      This is the one idea to take home. If women are promoted more slowly, part of the pay gap runs through rank. Holding
+      rank equal removes that part. Leaving rank out keeps it in. Neither is a mistake: they answer different questions. Rank is not a confounder: it comes after sex, not before it. Ask
+      which question the sentence 'women are paid less' is about. The table does not say why ranks differ.
+  - kind: do
+    time: 25 min
+    title: Make the plan yours, then lock it
+    body:
+      - steps:
+          - [Choose, "log or dollars? which things held equal? why?"]
+          - [Repair, "text and code say the same"]
+          - [Lock, "read your analysis once more, then answer y"]
+    finish: "**Done: LOCKED, and you can explain your choice about rank.**"
+    notes: >
+      Steps 3.1 and 3.2. Choices first, on paper or in MY-CHOICES.txt, then the file. An AI may change the file; then the learner reads every
+      change. Forgotten errors are listed at the lock, and nobody is stopped. Fast people help a neighbour or write down which result would
+      change their mind. Most common problem: the text says rank is held equal and the model line does not.
+  - kind: do
+    time: 10 min
+    title: Open the real data
+    body:
+      - steps:
+          - [Switch, "step 3.3: simulated becomes real"]
+          - [Compare, "both Word files, side by side"]
+          - [Look back, "at the number you wrote at the start"]
+    finish: "**Done: your own plan, unchanged, with the real numbers.**"
+    notes: >
+      Ten minutes. The sentences stay the same and the numbers change. Give a minute of silence to compare with the guess from the start. Someone
+      will want to change the plan now. That is allowed, and it is then a second, exploratory analysis; say so next to the result.
+  - kind: check
+    time: 3 min
+    title: The interval includes zero. Is there no gap?
+    body:
+      - picture: {file: interval.png, source: made for this course, licence: AGPL-3.0,
+                  alt: "A number line from -15 to 5 percent. A dot at -4.1 percent with an interval from -9.8 to 1.9 percent, which includes zero.",
+                  caption: "Women earned **4.1% less**, 95% CI [−9.8, 1.9]. **What can you say, and what not?**"}
+    foot: "One of the 32 analyses: log salary, holding discipline, years since the PhD and rank equal; 39 women, 358 men"
+    notes: >
+      Three minutes, first alone, then in pairs. Usual wrong answer: not significant, so no gap. The data fit no gap, and they also fit a
+      gap of almost ten percent. "We cannot tell from 39 women" is a result. Also wrong: "women are paid 4.1 percent less" without
+      the interval. Meanwhile everyone runs step 4.1, which takes up to two minutes.
+  - kind: reveal
+    title: "32 analyses: a gap of 4% to 12%"
+    split: 70
+    left:
+      - chart: {type: estimates, series_file: estimates.json, percent: true, min: -25, max: 5, unit: 5,
+                alt: "32 estimates of the pay gap with 95% intervals, sorted. The 16 without rank lie between -12 and -6 percent, the 16 with rank between -5 and -4 percent."}
+    right:
+      - big: {value: 6 of 16, mark: circle, text: intervals exclude zero when rank is left out}
+      - big: {value: 0 of 16, mark: diamond, colour: blue, text: when people of the same rank are compared}
+      - text: {text: "**Where is yours?**", size: 22}
+    foot: "Pay gap, women compared with men; lines are 95% confidence intervals. Our own analyses, not 32 research teams."
+    notes: >
+      Step 4.2. Before showing this, ask everyone to look at the number they wrote down. Each dot is one analysis of the same 397
+      people: salary in dollars or on a log scale, with or without discipline, years since PhD, years of service and rank.
+      The lines are 95% confidence intervals. All 32 estimates are negative. Without rank, 6 of 16 intervals leave out zero;
+      with rank, none of 16, but those 16 also fit a gap of more than 9%: this is not "no gap". These are our own 32 analyses, not 32 research teams.
+  - kind: further
+    title: One more choice, or your own question
+    body:
+      - pairs:
+          - [Add a choice, "also without the assistant professors"]
+          - [Change the picture, "three new figures, in a copy of your paper"]
+          - [Take your own table, "list the choices before you analyse it"]
+    foot: "The requests to copy are in LEARN, under Your own idea"
+    notes: >
+      For fast people, or for home. The first idea needs a few changed lines in all_analyses.R, and an AI can explain it. The last idea is the
+      most useful one: write down which choices a careful person could make differently before opening the data.
+  - kind: reflect
+    time: 5 min
+    title: Where was the AI wrong? How did you know?
+    body:
+      - pairs:
+          - [Name one, error it made or missed]
+          - [Say how, "you checked: code, data or source"]
+          - [Decide, what you will do in your next analysis]
+    foot: "Free to use, change and share (AGPL-3.0)  ·  scirenity.com"
+    notes: >
+      Step 4.3. Three minutes alone, then compare with a neighbour or with the notes in LEARN. Push for the second question: 'it looked
+      wrong' is not a check; opening the code or the source is. Come back to the opening question: who of the 29 teams made a
+      mistake? Close with the lesson: careful people can get different answers, and a plan written first keeps you honest.

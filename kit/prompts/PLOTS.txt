@@ -1,0 +1,27 @@
+Optional last step: add 2-3 exploratory figures to my manuscript using the R package BetterGG.
+1. If FINAL.Rmd does not exist yet, copy PREREG.Rmd to FINAL.Rmd. Work ONLY in FINAL.Rmd: never change PREREG.Rmd.
+2. Read the BetterGG README: https://github.com/giladfeldman/BetterGG (README.md). Tell me in 3 lines what
+   the package does and which of its functions suit my data (salary by sex, by rank, by years since PhD).
+3. BetterGG needs R 4.5 or newer. If it is not installed, ask me, then run: Rscript tools/install_bettergg.R
+   and read .bettergg-status.txt. If that does not start with "OK", use prompts/PLOTS.fallback.txt instead and say so.
+4. Just before the "# References" heading of FINAL.Rmd add a section headed exactly:
+   # Exploratory Figures (Added After the Preregistration)
+   with one sentence saying these figures were not preregistered.
+5. In that section add ONE setup chunk and three figure chunks (echo=FALSE, message=FALSE, warning=FALSE,
+   fig.width=6.5). Setup chunk: library(ggstatsplot); library(BetterGG)
+   fig_dat <- dat; fig_dat$salary_k <- fig_dat$salary / 1000
+   Use these calls (tested, knit to Word); fig.cap starts "Figure 2.", "Figure 3.", "Figure 4.":
+   - salary by sex, raincloud with a Welch t-test:
+     ggbetweenrain(data = fig_dat, x = sex, y = salary_k, type = "parametric", bf.message = FALSE,
+                   xlab = "Sex", ylab = "Salary (US$1,000s)")
+   - salary by rank and sex (fig.height=4.5):
+     ggfactorialrain(data = fig_dat, x = rank, y = salary_k, colour = sex, stats = TRUE,
+                     xlab = "Rank", ylab = "Salary (US$1,000s)", legend.title = "Sex")
+   - salary by years since PhD, women and men stacked (fig.height=7.5):
+     grouped_ggscatterstats(data = fig_dat, x = yrs.since.phd, y = salary_k, grouping.var = sex,
+       type = "parametric", bf.message = FALSE, marginal = FALSE, plotgrid.args = list(ncol = 1),
+       xlab = "Years since PhD", ylab = "Salary (US$1,000s)")
+   If the README shows a better function for one of these, you may use it instead: say which and why.
+6. Do NOT change anything above the new section: no existing code, numbers, text or data line.
+7. Knit with: Rscript knit.R FINAL.Rmd   (makes FINAL-REAL.docx). If it fails, show me the error, fix only
+   the new section, and knit again. Finally list the lines you added.

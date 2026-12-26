@@ -1,0 +1,8 @@
+My verdict on every point of the AI reviewers (REVIEW-A.txt, and REVIEW-B.txt if you have one)
+
+One line per point, with its number, accept or reject, and why. For example:
+    A1 | accept | right: the sentence and the code say different things
+    B2 | reject | not an error: the simulated result is meant to mean nothing
+
+Write below this line.
+

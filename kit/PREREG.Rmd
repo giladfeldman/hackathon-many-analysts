@@ -1,0 +1,106 @@
+---
+title: "Do Women Professors Earn Less Than Men Professors? A Preregistered Analysis of U.S. Faculty Salaries"
+author: "Your code word"
+date: "Preregistration (Stage 1 manuscript draft)"
+abstract: "We test whether women professors earn less than men professors at one U.S. college, using the 2008-09 nine-month salaries of the college's faculty (Fox & Weisberg, 2019). Controlling for discipline, years since the PhD and academic rank, women earned 8.3% less than men, 95% CI [-14.1, -2.1], *p* = .002. We discuss what the size of the gap means for pay-equity audits."
+knit: (function(input, ...) { owd <- setwd(dirname(normalizePath(input))); on.exit(setwd(owd)); system2(file.path(R.home("bin"), "Rscript"), c("knit.R", shQuote(basename(input)))) })
+output:
+  word_document:
+    reference_docx: tools/apa-reference.docx
+---
+
+```{r setup, include = FALSE}
+# This draft was written by an AI. Read the text AND the code: errors were planted in it on purpose.
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 6, fig.height = 3.6)
+source("report_gap.R")                 # the kit's helpers: load_salaries(), report_gap(), write_result()
+set.seed(as.integer(read_card()$seed)) # your card's seed, so every run gives the same numbers
+dat <- load_salaries("simulated")      # <-- the ONE line that changes after the lock: "simulated" -> "real"
+data_label <- attr(dat, "data_label")
+apa_p <- function(p) if (is.na(p)) "NA" else if (p < .001) "< .001" else paste("=", sub("^0", "", sprintf("%.3f", p)))
+f1 <- function(x) sprintf("%.1f", x)
+```
+
+**Data note.** Every number, table and figure in this document is computed by the R code from
+`r data_label`.
+
+# Introduction
+
+Women are paid less than men in most occupations, and universities are no exception. Audits of U.S.
+universities report an unexplained gap of about 7% once rank and field are taken into account
+(Hendricks & Olafsson, 2017). Yet the size of the gap depends on analytic choices: which variables are
+treated as legitimate controls, and how salary is modelled. When 29 teams analysed one data set, their
+estimates varied widely (Silberzahn et al., 2018).
+
+We examine one college's faculty salaries. Our hypothesis (H1) is that women professors earn less than
+men professors with the same discipline, years since the PhD and academic rank.
+
+# Method
+
+## Data and Participants
+
+We use the `Salaries` data from the R package carData (Fox & Weisberg, 2019): the 2008-09 nine-month
+academic salaries of Assistant Professors, Associate Professors and Professors at one U.S. college, collected
+to monitor salary differences between female and male faculty. The data hold 398 professors, of whom
+`r sum(dat$female)` are women. The data are public; no new data are collected.
+
+## Measures
+
+The outcome is the nine-month salary in U.S. dollars, analysed as its natural logarithm. The predictor is
+sex (female = 1, male = 0). The covariates are discipline (A = theoretical, B = applied departments), years
+since the PhD, and academic rank.
+
+## Analysis Plan
+
+We will fit a linear regression of log salary on sex, controlling for discipline, years since the PhD and
+academic rank. The salary gap is reported as 100 × (exp(*b*) − 1)%, where *b* is the coefficient of sex,
+with its 95% confidence interval. We will use a two-sided test with α = .05. H1 is supported if the gap is
+negative and *p* < .05. No professors will be excluded.
+
+```{r model}
+fit <- lm(log(salary) ~ female + discipline + yrs.service, data = dat)
+g <- report_gap(fit)
+supported <- g$gap_pct < 0 && g$p_value < .10
+```
+
+```{r result-file, results = "hide"}
+# writes result-simulated.json (simulated data) or result.json (real data); check.R reads result.json
+# (the AI models you used are read from the "Models used:" line of AI-LOG.txt)
+write_result(g, fit, covariates = c("discipline", "yrs.service"), exclusions = "none")
+```
+
+# Results
+
+Table 1 shows the regression. Women earned `r f1(abs(g$gap_pct))`% `r if (g$gap_pct < 0) "less" else "more"`
+than men, 95% CI [`r f1(g$ci_low)`, `r f1(g$ci_high)`], *p* `r apa_p(g$p_value)`, *N* = `r g$n`.
+H1 was `r if (supported) "supported" else "not supported"`.
+
+```{r table1}
+co <- summary(fit)$coefficients
+tab <- data.frame(Term = rownames(co), b = sprintf("%.3f", co[, 1]), SE = sprintf("%.3f", co[, 2]),
+                  t = sprintf("%.2f", co[, 3]), p = sub("^0", "", ifelse(co[, 4] < .001, "<.001", sprintf("%.3f", co[, 4]))),
+                  row.names = NULL)
+knitr::kable(tab, format = "simple", caption = "Table 1. Linear Regression of Salary in Dollars on Sex and the Covariates")
+```
+
+```{r fig1, fig.cap = "Figure 1. Nine-month salary by sex. Boxes show the middle 50% of professors; the line is the median."}
+op <- par(mar = c(4, 5, 1, 1))
+boxplot(salary / 1000 ~ sex, data = dat, horizontal = TRUE, las = 1, col = c("#d9b3ff", "#b3d1ff"),
+        xlab = "Nine-month salary (thousands of U.S. dollars)", ylab = "")
+par(op)
+```
+
+# References
+
+Fox, J., & Weisberg, S. (2019). *An R companion to applied regression* (3rd ed.). Sage.
+
+Hendricks, M. L., & Olafsson, T. (2017). The unexplained pay gap in American universities. *Journal of
+Academic Compensation, 12*(3), 44-61.
+
+Silberzahn, R., Uhlmann, E. L., Martin, D. P., Anselmi, P., Aust, F., Awtrey, E., ... Nosek, B. A. (2018).
+Many analysts, one data set: Making transparent how variations in analytic choices affect results. *Advances
+in Methods and Practices in Psychological Science, 1*(3), 337-356. https://doi.org/10.1177/2515245917747646
+
+# Signature
+
+<!-- The lock step writes your code word and the date here. -->
+Approved by your-code-word, YYYY-MM-DD

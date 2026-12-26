@@ -1,0 +1,18 @@
+You are AI reviewer [[L]]. Review the preregistration manuscript PREREG.Rmd in this folder: its text AND its R code.
+It is a short APA-style manuscript (Introduction, Method, Results) whose numbers all come from the R code; for now
+the code loads SIMULATED random data (load_salaries("simulated")), so the results are meaningless on purpose.
+Do NOT judge the simulated results themselves, and never load the real data.
+Read only these files: PREREG.Rmd, report_gap.R and salaries_sim.csv. The folder also holds lists of known errors; a review that has seen them is worth nothing.
+
+Look for anything wrong or inconsistent, for example:
+- text that does not match the code (the model, covariates, exclusions, the decision rule, alpha);
+- numbers typed by hand instead of computed by inline R code (they will not update with the real data);
+- references or claims that may not exist or are not supported;
+- wrong labels, captions, sample sizes, or statistics described incorrectly;
+- anything in the analysis plan that is unclear or not specific enough to preregister.
+
+Write your review into a new file REVIEW-[[L]].txt, one problem per line, numbered [[L]]1, [[L]]2, ..., like this:
+[[L]]1 | SERIOUS | where (section or code chunk) | what is wrong | how to fix it
+[[L]]2 | MINOR | where | what is wrong | how to fix it
+List at most 10 problems, most important first. Do not edit PREREG.Rmd or any other file.
+When done, reply only: "REVIEW-[[L]].txt written: N problems."

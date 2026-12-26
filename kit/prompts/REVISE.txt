@@ -1,0 +1,14 @@
+Revise my preregistration manuscript PREREG.Rmd.
+1. Read JUDGE.txt and, if they exist, RATING.txt and MY-REVIEW.txt. In JUDGE.txt: fix every flag I marked "accept" (the flags are in REVIEW-A.txt and REVIEW-B.txt). Ignore the
+   flags I marked "reject".
+2. Read MY-CHOICES.txt and my point of view in card.txt (card_text): make the Analysis Plan and the model code
+   follow my choices. The text and the code must describe exactly the same analysis.
+3. Every number in the text must come from inline R code (e.g. `r f1(g$gap_pct)`), never typed by hand, so it
+   updates when the real data come in. The abstract is the exception: R reads it before the model has run, so inline R fails
+   there. Take results out of the abstract.
+4. Keep these unchanged: the line  dat <- load_salaries("simulated")  (never "real"), the source("report_gap.R")
+   line, set.seed(...), report_gap(fit) and the write_result(...) chunk (update its covariates = to match the model).
+   The model must be lm() with log(salary) or salary as the outcome and female (or sex) once, as a main effect.
+5. Do not invent references. Do not load the real data.
+6. Knit with: Rscript knit.R    (makes PREREG-SIMULATED.docx). If it fails, fix the error and knit again.
+7. Reply with a short list of what you changed and why (one line each).

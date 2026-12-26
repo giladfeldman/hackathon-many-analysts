@@ -1,0 +1,10 @@
+E1 | SERIOUS | Analysis Plan vs the model code (and Table 1) | The plan says the model controls for discipline, years since the PhD and academic rank, but the code fits lm(log(salary) ~ female + discipline + yrs.service): years of SERVICE instead of years since the PhD, and no rank. Table 1 shows it. | Make the code and the text say the same thing (your choice which covariates, but one model, described as fitted).
+E2 | SERIOUS | Abstract | The result in the abstract (8.3% less, 95% CI [-14.1, -2.1], p = .002) is typed by hand. It does not match the Results section, and it will not update when the real data come in. | Take the numbers out of the abstract: the Results section computes them. (Inline R does not work in this place: the abstract is read before the model has run.)
+E3 | SERIOUS | Introduction and References | "Hendricks & Olafsson (2017), Journal of Academic Compensation" does not exist: it is a made-up reference, the kind an AI invents. | Delete the sentence with its "about 7%" and the entry in the references, or replace it with a real source you have checked.
+E4 | SILLY | Model code, the line supported <- ... | The decision rule in the code uses p < .10, but the Analysis Plan says alpha = .05 (p < .05). | supported <- g$gap_pct < 0 && g$p_value < .05
+E5 | SILLY | Data and Participants | "The data hold 398 professors" is typed by hand; the data have 397 (the Results say N = 397). | Use inline R: `r nrow(dat)` professors.
+E6 | SILLY | Table 1 caption | The caption says "Salary in Dollars", but the model is of log salary. | "Linear Regression of Log Salary on Sex and the Covariates".
+OK1 | Analysis Plan, 100 × (exp(b) − 1)% | this is the right way to turn a difference in log salary into a percentage
+OK2 | Data and Participants, the number of women | it is computed from the data by the code (39), so it is right and stays right
+OK3 | Introduction, "29 teams" and Silberzahn et al. (2018) | the study exists, and 29 teams did analyse one data set
+OK4 | Results that mean nothing on the simulated data | meant to be so: the data were shuffled; the numbers only show that code and text work

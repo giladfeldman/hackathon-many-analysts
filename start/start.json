@@ -1,0 +1,5 @@
+{
+ "check": ["{python}", "kit/menu.py", "--check"],
+ "open": ["LEARN.docx"],
+ "run": ["{python}", "kit/menu.py"]
+}

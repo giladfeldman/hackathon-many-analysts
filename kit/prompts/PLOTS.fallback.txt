@@ -1,0 +1,44 @@
+Use this ONLY if BetterGG cannot be installed (it needs R 4.5 or newer; check with R.version.string).
+Tell the AI: "BetterGG would not install. Paste the R chunk below into FINAL.Rmd under the heading
+'# Exploratory figures (added after the preregistration)', change nothing else, then run: Rscript knit.R FINAL.Rmd"
+It needs only the R package ggplot2.
+
+```{r exploratory-figures, echo=FALSE, message=FALSE, warning=FALSE, fig.width=6.5, fig.height=4.5}
+library(ggplot2)
+fig_dat <- dat
+fig_dat$salary_k <- fig_dat$salary / 1000   # figure-only copy of your data, in US$1,000s
+fig_theme <- theme_classic(base_size = 12) + theme(legend.position = "bottom")
+sex_cols <- c(Female = "#BC3C29", Male = "#0072B5")
+mean_ci95 <- function(y) {   # mean and 95% CI, base R only (no Hmisc)
+  m <- mean(y); h <- qt(.975, length(y) - 1) * sd(y) / sqrt(length(y))
+  data.frame(y = m, ymin = m - h, ymax = m + h)
+}
+wt <- t.test(salary_k ~ sex, data = fig_dat)   # Welch t-test, shown in the subtitle
+p_txt <- if (wt$p.value < .001) "p < .001" else sub("^0", "", sprintf("p = %.3f", wt$p.value))
+
+# Figure 1. Salary by sex: violin + box + raw points, group means as black dots
+ggplot(fig_dat, aes(sex, salary_k, fill = sex)) +
+  geom_violin(alpha = .35, colour = NA) +
+  geom_boxplot(width = .15, fill = "white", outlier.shape = NA) +
+  geom_jitter(aes(colour = sex), width = .08, alpha = .5, size = 1.2) +
+  stat_summary(fun = mean, geom = "point", size = 3, colour = "black") +
+  scale_fill_manual(values = sex_cols, guide = "none") +
+  scale_colour_manual(values = sex_cols, guide = "none") +
+  labs(x = "Sex", y = "Salary (US$1,000s)",
+       subtitle = sprintf("Welch t(%.2f) = %.2f, %s", wt$parameter, wt$statistic, p_txt)) +
+  fig_theme
+
+# Figure 2. Salary by rank and sex: raw points, means with 95% CI
+ggplot(fig_dat, aes(rank, salary_k, colour = sex)) +
+  geom_point(position = position_jitterdodge(jitter.width = .15, dodge.width = .6), alpha = .4, size = 1) +
+  stat_summary(fun.data = mean_ci95, position = position_dodge(.6), size = .5) +
+  scale_colour_manual(values = sex_cols) +
+  labs(x = "Rank", y = "Salary (US$1,000s)", colour = "Sex") + fig_theme
+
+# Figure 3. Salary by years since PhD, separate regression line for women and men
+ggplot(fig_dat, aes(yrs.since.phd, salary_k, colour = sex)) +
+  geom_point(alpha = .45, size = 1.2) +
+  geom_smooth(method = "lm", se = TRUE, formula = y ~ x) +
+  scale_colour_manual(values = sex_cols) +
+  labs(x = "Years since PhD", y = "Salary (US$1,000s)", colour = "Sex") + fig_theme
+```

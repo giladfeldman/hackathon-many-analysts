@@ -1,0 +1,5 @@
+Which AI I used
+
+Models used: none
+
+The menu fills this in when it sends something to an AI. If you used another AI, add its name to the line above, with a comma between names.

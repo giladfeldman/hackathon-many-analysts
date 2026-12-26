@@ -1,0 +1,26 @@
+{
+ "$schema": "https://opencode.ai/config.json",
+ "instructions": ["AGENTS.md"],
+ "share": "disabled",
+ "autoupdate": false,
+ "permission": {
+  "edit": {"*": "allow", "*share.json": "deny"},
+  "external_directory": "ask",
+  "webfetch": "allow",
+  "bash": {
+   "*": "allow",
+   "rm *": "ask",
+   "*Remove-Item*": "ask",
+   "del *": "ask",
+   "*unlink(*": "ask",
+   "*install*": "ask",
+   "*curl*": "ask",
+   "*wget*": "ask",
+   "*Invoke-WebRequest*": "ask",
+   "*download*": "ask",
+   "*git push*": "ask",
+   "*planted-key*": "ask",
+   "*share.json*": "deny"
+  }
+ }
+}

@@ -1,0 +1,7 @@
+My review of the AI's draft (alone, no AI, 10 minutes)
+
+One problem per line: where it is, what is wrong, what it should be. For example:
+    Measures: says X, but the code does Y; should be ...
+
+Write below this line.
+
