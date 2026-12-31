@@ -4,7 +4,7 @@
  "share": "disabled",
  "autoupdate": false,
  "permission": {
-  "edit": {"*": "allow", "*share.json": "deny"},
+  "edit": {"*": "allow", "*share.json": "deny", "*.lock.json": "deny", "*.runs.log": "deny", "*card.txt": "deny", "*salaries.csv": "deny"},
   "external_directory": "ask",
   "webfetch": "allow",
   "bash": {

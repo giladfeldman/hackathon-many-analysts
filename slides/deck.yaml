@@ -6,10 +6,11 @@ slides:
     title: One dataset, one question, how many answers?
     subtitle: "Many analysts: a hackathon about choices in data analysis"
     picture: {file: dots.png, source: made for this course, licence: AGPL-3.0,
-              alt: "32 dots on a line, one per analysis, spread from a 12 percent gap on the left to a 4 percent gap on the right, in separate clusters."}
+              alt: "32 dots on a line without numbers, in separate clusters."}
     notes: >
       Welcome. Today is about one table of numbers and one question. Everyone gets the same data. Ask: if we all analyse it
-      carefully, will we agree? Do not answer it yet. The dots are real results you will meet again at the end.
+      carefully, will we agree? Do not answer it yet. Do not say what the dots are: they are the results of today, and
+      the guess comes first, on slide 3.
   - kind: question
     title: 29 teams, the same data. Did they agree?
     split: 50
@@ -65,7 +66,7 @@ slides:
     notes: >
       Three minutes. If you repair an analysis while you can see the result, you cannot know whether you repaired it or steered it. So the
       kit starts with shuffled data: the same columns, every column in random order. Ask: why not simply promise not to look? Usual
-      wrong idea: the lock makes the plan good. It does not. It only shows what was decided before the data were seen.
+      wrong idea: the lock makes the plan good. It does not. It only records what was decided, and when; it is no proof that nobody looked.
   - kind: do
     time: 15 min
     title: Read the plan that an AI wrote
@@ -157,7 +158,8 @@ slides:
             - {from: sex2, to: pay2}
     notes: >
       This is the one idea to take home. If women are promoted more slowly, part of the pay gap runs through rank. Holding
-      rank equal removes that part. Leaving rank out keeps it in. Neither is a mistake: they answer different questions. Rank is not a confounder: it comes after sex, not before it. Ask
+      rank equal removes that part. Leaving rank out keeps it in. Neither is a mistake: they answer different questions. Rank is not a confounder: it comes after sex, not before it.
+      The same holds for discipline and years, so holding them equal changes the question too; rank is the clearest case. Ask
       which question the sentence 'women are paid less' is about. The table does not say why ranks differ.
   - kind: do
     time: 25 min

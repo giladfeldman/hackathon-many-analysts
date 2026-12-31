@@ -31,7 +31,9 @@ Ask them to do `tasks/before.docx` at home too, without help.
 **One picture of the whole class.** Step 4.1 prints one line per learner, with a code word instead of a name. It is also in `kit/submission.txt`. Collect the lines in a
 shared table with a column `Submission`, and save it as a CSV file in the folder `kit` on your computer. Then write `class` in the menu. You get `kit/pool_out/forest.png`,
 with one dot per learner, and `summary.txt`. Share the table only with your class. A dot shows a number that can be recomputed, not a plan without errors: a learner who
-repairs nothing gets a dot too, at -7.6%, and a `FLAG` on their own screen.
+repairs nothing gets a dot too, at -7.6%, and a `FLAG` on their own screen. A plan that was locked after the real results were shown on that computer carries `+seen` in its line
+and gets an open dot. The picture trusts the lines: it cannot tell a line from `check.R` from one that somebody typed. If two learners happen to have the same code word (under 1 in 100 for a class of 30), only the last line
+counts, and the summary names the word: let one of them start again in a new folder.
 
 **What learners hand in**, if you want to give points: `MY-REVIEW.txt`, `JUDGE.txt`, `RATING.txt`, `MY-CHOICES.txt`, `PREREG.Rmd`, `PREREG-REAL.docx` and `MY-NOTES.txt`, all from the folder
 `kit`. `card.txt` holds the code word: ask for it only if you must know who is who, and keep that list to yourself.
@@ -50,16 +52,17 @@ once on a computer no step needs the internet, except looking up a source.
 ## Answers
 Everything is in `answers/`, and learners have it too. `planted-errors` has the six errors, four things that are right although they look wrong, and one
 repaired version. `example-review` is a real AI review. `tasks-key` has the two short tasks. Tell learners that the folder exists, and that reading it before
-step 2.1 costs them the comparison with the AI.
+step 2.1 costs them the comparison with the AI. The guide says so at its start. In the example review some errors have another weight (serious or small) than in our list: weight is an opinion, finding is not.
 
 **What learners usually get wrong**
 - "Not significant, so there is no gap." The interval runs from almost 10% less to 2% more.
 - "Rank must be held equal, it is a confounder." No. A confounder comes before both sex and pay, and nothing here comes before sex. Rank comes after it: if women are
   promoted more slowly, rank is part of the way to lower pay. Holding rank equal answers another question, the gap among people of one rank. Even that gap is not simply
-  "discrimination": something nobody measured may affect both promotion and pay.
+  "discrimination": something nobody measured may affect both promotion and pay. Discipline, years since the PhD and years of service come after sex too, so holding
+  them equal also changes the question; rank is the clearest case, not the only one.
 - "With rank, 0 of 16 intervals exclude zero, so within a rank there is no gap." The same mistake as the first one, sixteen times.
 - "The more the AI flags, the better." Every false alarm costs time, and some "repairs" do damage.
-- "The lock makes the plan good." It only shows what was decided before the data were seen.
+- "The lock makes the plan good." It only records what was decided, and when. It cannot prove that nobody looked first.
 
 ## Assessment
 Points for reasons and for checks that were written down, not for finding everything. "I found no error here" is a good

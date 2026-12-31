@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -167,7 +168,7 @@ def r(script, *args, quiet=False, silent=False):
             no_r()
         return False
     p = subprocess.run([exe, script, *args], cwd=KIT, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=NOWIN,
-                       env={**os.environ, "LANGUAGE": "en"})
+                       env={**os.environ, "LANGUAGE": "en"}, timeout=1800)
     out = (p.stdout + ("" if p.returncode == 0 else p.stderr)).strip()
     if (not quiet or p.returncode) and not silent:
         print("\n".join("  " + x for x in out.splitlines() if x.strip()))
@@ -179,9 +180,17 @@ def no_r():
           "  suggested settings, and start this file again. Can you not install it? Read LEARN.docx: answers/ shows every result.")
 
 
+def code_word():
+    m = re.search(r"^code_word: *(\S.*)$", text("card.txt"), re.M)
+    return m.group(1).strip() if m else ""
+
+
 def prepared():
     if (KIT / "card.txt").exists():
-        return True
+        if code_word():
+            return True
+        print("  card.txt is damaged: it has no line with your code word. You get a new card; the old file is kept as " + keep_copy("card.txt", "card-damaged.txt") + ".")
+        (KIT / "card.txt").unlink()
     print("  Preparing (the first time this can take a few minutes: it may install two R packages)...")
     if r("start.R"):
         return True
@@ -221,19 +230,56 @@ def opencode():
     return [f] if f else [str(own)] if own.is_file() else None
 
 
-def send(prompt, model, seconds):
-    """'' when the AI finished, else the kind of problem."""
+REVIEWER_MAY_READ = ("PREREG.Rmd", "report_gap.R", "salaries_sim.csv")
+REVIEWER_RULES = {"$schema": "https://opencode.ai/config.json", "share": "disabled", "autoupdate": False,
+                  "permission": {"edit": "allow", "bash": "deny", "external_directory": "deny", "webfetch": "allow"}}
+
+
+def reviewers_folder(letter):
+    """A reviewer works in a folder of its own: the answers, the real data and your own list are not in it, and it may not leave it."""
+    d = Path(tempfile.mkdtemp(prefix="many-analysts-reviewer-")).resolve()      # on a Mac the temporary folder is reached through a link
+    for f in (*REVIEWER_MAY_READ, f"REVIEW-{letter}-PROMPT.txt"):
+        shutil.copy(KIT / f, d / f)
+    (d / "opencode.json").write_text(json.dumps(REVIEWER_RULES), encoding="utf-8")
+    return d
+
+
+def bring_back(folder, made):
+    for f in made:
+        if (folder / f).is_file():
+            shutil.copy(folder / f, KIT / f)
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+RECORDS = ("card.txt", ".lock.json", ".PREREG-locked.Rmd", "salaries.csv", "salaries_sim.csv", ".planted-key.sealed", ".reveal.json", ".runs.log")   # no AI step has a reason to change these
+
+
+GROWS = (".runs.log",)                                                          # the kit adds lines to it; nobody takes lines away
+TABLES = ("salaries.csv", "salaries_sim.csv", ".planted-key.sealed")
+
+
+def put_records_back(before):
+    for f, old in before.items():
+        now = (KIT / f).read_bytes() if (KIT / f).exists() else None
+        if now == old or f in GROWS and (now or b"").startswith(old or b""):
+            continue
+        (KIT / f).unlink(missing_ok=True) if old is None else (KIT / f).write_bytes(old)
+        print(f"  The AI changed {f}, which it was not asked to do. It is back as it was.")
+
+
+def send(prompt, model, seconds, folder=KIT):
+    """'' when the AI finished, else the kind of problem; 'ai_limit?' when it finished but speaks of a limit: then the file decides."""
     try:
-        p = subprocess.run([*opencode(), "run", "-m", model, prompt], cwd=KIT, env={**os.environ, "PWD": str(KIT)}, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+        p = subprocess.run([*opencode(), "run", "-m", model, prompt], cwd=folder, env={**os.environ, "PWD": str(folder)}, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=seconds, creationflags=NOWIN)
     except subprocess.TimeoutExpired:
         return "ai_silent"
     except OSError:
         return "missing_tool"
     out = p.stdout + p.stderr
-    if p.returncode or re.search(r"usage limit|rate limit|quota|too many requests|\b429\b", out, re.I) and len(out) < 1500:
+    if p.returncode:
         return "ai_limit" if re.search(r"limit|quota|429", out, re.I) else "other"
-    return ""
+    return "ai_limit?" if re.search(r"usage limit|rate limit|quota|too many requests|\b429\b", out, re.I) and len(out) < 1500 else ""
 
 
 def snapshot(files):
@@ -248,17 +294,24 @@ def log_model(name):
     log = text("AI-LOG.txt")
     old = re.search(r"^Models used: *(.*)$", log, re.M)
     names = [n for n in (old.group(1).split(", ") if old else []) if n and n != "none"]
+    if not old:
+        log = "Models used: none\n" + log
     if name not in names:
         (KIT / "AI-LOG.txt").write_text(re.sub(r"^Models used:.*$", lambda _: "Models used: " + ", ".join([*names, name.replace(",", " ")]), log, count=1, flags=re.M), encoding="utf-8")
 
 
-def ai(step, prompt, made, seconds=300, avoid=()):
+def ai(step, prompt, made, seconds=300, avoid=(), reviewer=""):
     """Sends one request, checks that the file is there, and offers another free model when it is not. Returns the model or ''."""
     if not free or not opencode():
+        folder = reviewers_folder(reviewer) if reviewer else KIT
         print("  This menu found no OpenCode program, so it cannot send the request for you. Do you have the OpenCode app, or another free AI that\n"
-              f"  can read and write files? Open the folder {KIT} in it and send it this:\n\n      {prompt}\n")
-        before = snapshot(made)
-        if ask("  [Enter] when it has finished, [n] without the AI:").lower() == "n":
+              f"  can read and write files? Open the folder {folder} in it and send it this:\n\n      {prompt}\n")
+        before, tables = snapshot(made), snapshot(TABLES)
+        answer = ask("  [Enter] when it has finished, [n] without the AI:").lower()
+        if reviewer:
+            bring_back(folder, made)
+        put_records_back(tables)
+        if answer == "n":
             return ""
         if not changed(before):
             print(f"  {' and '.join(made)} in the folder kit is not there, is empty, or is the same as before. So nothing came from the AI yet.")
@@ -273,10 +326,14 @@ def ai(step, prompt, made, seconds=300, avoid=()):
         if a.lower() == "n":
             return ""
         if a.lower() != "m":
-            before = snapshot(made)
+            before, records = snapshot(made), snapshot(RECORDS)
             print("  Working. You can read on in the meantime...")
-            t, why = time.time(), send(prompt, model, seconds)
-            if not why and changed(before):
+            t, folder = time.time(), reviewers_folder(reviewer) if reviewer else KIT
+            why = send(prompt, model, seconds, folder)
+            if reviewer:
+                bring_back(folder, made)
+            put_records_back(records)
+            if why in ("", "ai_limit?") and changed(before):
                 state["model"] = model
                 log_model(model)
                 return model
@@ -287,7 +344,7 @@ def ai(step, prompt, made, seconds=300, avoid=()):
                     (KIT / f).write_bytes(old)
                 else:
                     (KIT / f).unlink(missing_ok=True)
-            why = why or "check_failed"
+            why = why.rstrip("?") or "check_failed"
             print("  " + {"ai_limit": "This model's free limit is reached for now.", "ai_silent": "No answer after 5 minutes.",
                           "check_failed": "The AI answered, but did not make the file it was asked for."}.get(why, "That did not work."))
             SPENT.add(model)
@@ -351,15 +408,18 @@ def s21():
 def s22():
     if not prepared():
         return False
-    first = ai("2.2", "Read REVIEW-A-PROMPT.txt and do exactly what it says.", ["REVIEW-A.txt"])
+    first = ai("2.2", "Read REVIEW-A-PROMPT.txt and do exactly what it says.", ["REVIEW-A.txt"], reviewer="A")
     if first:
         print("  Reviewer A is ready. Now a second one, from another company if possible, so that you get two opinions.")
-        second = ai("2.2", "Read REVIEW-B-PROMPT.txt and do exactly what it says.", ["REVIEW-B.txt"], avoid=(first,))
+        second = ai("2.2", "Read REVIEW-B-PROMPT.txt and do exactly what it says.", ["REVIEW-B.txt"], avoid=(first,), reviewer="B")
         state["model"] = first
         show("REVIEW-A.txt", *(["REVIEW-B.txt"] if second else []))
         return True
     example = ROOT / "answers/example-review.txt"
-    if example.is_file() and not (KIT / "REVIEW-A.txt").exists():
+    if text("REVIEW-A.txt").strip():
+        print("  REVIEW-A.txt is there already, from an earlier try. Judge that one. Do you want the finished review of the kit instead? Delete REVIEW-A.txt and choose this step again.")
+        show("REVIEW-A.txt")
+    elif example.is_file():
         shutil.copy(example, KIT / "REVIEW-A.txt")
         print("  Without the AI: REVIEW-A.txt now holds a review that a free AI wrote earlier about this same plan. Judge that one.")
         show("REVIEW-A.txt")
@@ -433,7 +493,7 @@ def s32():
     if 'load_salaries("real")' in s:
         s = s.replace('load_salaries("real")', 'load_salaries("simulated")')
         print('  A plan is locked with the shuffled data, so the word "real" became "simulated" again. Step 3.3 changes it back.')
-    code = re.search(r"^code_word: (.+)$", text("card.txt"), re.M).group(1).strip()
+    code = code_word()
     line = f"Approved by {code}, {dt.date.today().isoformat()}"
     s = re.sub(r"^Approved by .*$", line, s, flags=re.M) if re.search(r"^Approved by ", s, re.M) else s.rstrip() + "\n\n" + line + "\n"
     s = s.replace('author: "Your code word"', f'author: "{code}"')
@@ -484,6 +544,8 @@ def s41():
         return None
     if not closed("PREREG-REAL.docx"):
         return None
+    show("MY-NOTES.txt")
+    print("  While this runs, write in MY-NOTES.txt, under BEFORE THE PICTURE: if you had made the other choice about rank, how would your number change?")
     print("  Making your result twice and computing it again another way (up to two minutes)...")
     return r("check.R")
 
@@ -502,11 +564,17 @@ def s42():
 
 
 def s43():
-    me, rows = load(KIT / "result.json", {}), [x.split(",") for x in text("all-analyses.csv").replace('"', "").splitlines()]
-    if len(rows) > 1:                    # the computer copies the numbers, the learner writes the thoughts
+    me, gaps = load(KIT / "result.json", {}), []
+    try:
+        rows = [x.split(",") for x in text("all-analyses.csv").replace('"', "").splitlines()]
         gaps = [float(x[rows[0].index("gap")]) for x in rows[1:]]
+    except (ValueError, IndexError):
+        print("  all-analyses.csv cannot be read. Choose step 4.2 to make it again.")
+    if not text("all-analyses.csv"):
+        print("  The numbers of the 32 analyses are not here yet, so the menu cannot fill them in: step 4.2 makes them.")
+    if gaps:                             # the computer copies the numbers, the learner writes the thoughts
         line = f"The {len(gaps)} analyses went from {min(gaps):.1f}% to {max(gaps):.1f}%."
-        if isinstance(me.get("gap_pct"), float):
+        if isinstance(me.get("gap_pct"), float) and r("lock.R", "--status", quiet=True, silent=True):      # else it belongs to another version of the plan
             line += f" Yours: {me['gap_pct']:.1f}% [{me['ci_low']:.1f}, {me['ci_high']:.1f}]."
         print(f"  {line}")
         notes = text("MY-NOTES.txt")
@@ -543,6 +611,9 @@ def do(step):
     except Back:
         print("  Back to the menu. This step stays open.")
         ok = None
+    except subprocess.TimeoutExpired:
+        print("  This took longer than half an hour and was stopped. Look at the internet connection, then choose the step again.")
+        ok = False
     except OSError as e:
         print(f"  {type(e).__name__}: {e}\n  Is the file open in another program, or is this folder read-only? Move the folder to Documents and try again.")
         ok = False

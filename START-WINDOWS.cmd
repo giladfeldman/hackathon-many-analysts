@@ -14,9 +14,13 @@ if not exist "%~dp0start\start.py" (
 set "UV="
 for /f "delims=" %%U in ('where uv 2^>nul') do if not defined UV set "UV=%%U"
 if not defined UV if exist "%USERPROFILE%\.local\bin\uv.exe" set "UV=%USERPROFILE%\.local\bin\uv.exe"
+rem uv may have to download Python first. Without internet that fails, and an installed Python is used instead.
 if defined UV (
-  "%UV%" run --no-project --python 3.13 python "%~dp0start\start.py"
-  goto :done
+  call "%UV%" run --no-project --python 3.13 python -c "" 2>nul
+  if not errorlevel 1 (
+    "%UV%" run --no-project --python 3.13 python "%~dp0start\start.py"
+    goto :done
+  )
 )
 for %%P in ("py -3" "python") do (
   %%~P -c "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)" >nul 2>&1

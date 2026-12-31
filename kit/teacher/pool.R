@@ -2,11 +2,13 @@
 # Collect every submission.txt in one folder (renamed, so that they do not overwrite each other), or the lines in one CSV file
 # with a column "Submission". Then ask the AI, or run in the kit folder:
 #   Rscript teacher/pool.R <folder | class.csv> [--silberzahn] [--out pool_out]
-# It checks the form of each line; check.R has checked the numbers. --silberzahn also draws the 29 published teams (downloaded from OSF).
+# It checks only the form of each line. The numbers were checked by check.R on the computer of the learner; a line that somebody typed looks the same here.
+# If two learners have the same code word (rare), only the last line counts: the summary names the code word. --silberzahn also draws the 29 published teams (downloaded from OSF).
 # Line format (check.R prints it):
 #   code;gap;lo;hi;p;n;log_or_dollar;rank_in;covariates;card;models;deviations;planted_found;planted_total;ai_flags_accepted
 #                   then * if the student's own review (MY-REVIEW.txt) was changed after the AI reviews or after reveal.R,
 #                   then ! (v1 only: blanket flagging; v2 self-rates in RATING.txt, so never set)
+#   deviations = how many; then +seen if the plan was locked after the real results were shown on that computer
 #   ai_flags_accepted = accepted/total
 args <- commandArgs(TRUE)
 me <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
@@ -49,7 +51,8 @@ validate <- function(f, src) {   # f: 15 character fields -> list(row = data.fra
   if (is.na(n) || n < 300 || n > 397 || as.character(n) != f[["n"]]) return(bad("n is not a whole number from 300 to 397"))
   if (!f[["scale"]] %in% c("log", "dollar")) return(bad("log_or_dollar must be log or dollar"))
   if (!f[["rank_in"]] %in% c("yes", "no", "subset")) return(bad("rank_in must be yes, no or subset"))
-  dv <- suppressWarnings(as.integer(f[["deviations"]]))
+  seen <- grepl("^[0-9]+[+]seen$", f[["deviations"]])
+  dv <- suppressWarnings(as.integer(sub("[+]seen$", "", f[["deviations"]])))
   if (is.na(dv) || dv < 0) return(bad("deviations is not a count"))
   pf <- f[["planted_found"]]; pt <- f[["planted_total"]]; aa <- f[["ai_flags_accepted"]]
   fy <- fa <- fb <- tot <- acc <- nfl <- NA_integer_; late <- FALSE; blanket <- FALSE
@@ -66,10 +69,10 @@ validate <- function(f, src) {   # f: 15 character fields -> list(row = data.fra
     if (length(m) != 3 || as.integer(m[2]) > as.integer(m[3])) return(bad("ai_flags_accepted must be accepted/total"))
     acc <- as.integer(m[2]); nfl <- as.integer(m[3])
   }
-  flag <- c(if (abs(num[1]) > 30) "|gap|>30", if (dv > 0) paste0(dv, " deviation(s)"))
+  flag <- c(if (abs(num[1]) > 30) "|gap|>30", if (dv > 0) paste0(dv, " deviation(s)"), if (seen) "plan made after seeing the real results")
   list(row = data.frame(code = f[["code"]], gap = num[1], lo = num[2], hi = num[3], p = p, n = n, scale = f[["scale"]],
                         rank_in = f[["rank_in"]], covariates = f[["covariates"]], card = f[["card"]], models = f[["models"]],
-                        deviations = dv, found_you = fy, found_A = fa, found_B = fb, planted_total = tot, late_review = late, blanket = blanket,
+                        deviations = dv, after_data = seen, found_you = fy, found_A = fa, found_B = fb, planted_total = tot, late_review = late, blanket = blanket,
                         ai_accepted = acc, ai_flags = nfl, flagged = length(flag) > 0, flag = paste(flag, collapse = "; "),
                         source = src, line = paste(f, collapse = ";"), stringsAsFactors = FALSE), why = NA)
 }
@@ -220,6 +223,9 @@ if ("--silberzahn" %in% args) {
   cache <- file.path(out, "silberzahn_2018_team_ORs.csv")
   if (!file.exists(cache)) tryCatch(utils::download.file("https://osf.io/download/fa743/", cache, mode = "wb", quiet = TRUE),
                                     error = function(e) say("Could not download the Silberzahn file: ", conditionMessage(e)))
+  if (file.exists(cache) && !identical(sha256_file(cache), "203ffd998fe997b160ad5d4cb08b880aa6c326c97514e2361682aa41ece4ed09")) {
+    say("The file from OSF is not the one this script was written for, so its picture is left out."); unlink(cache)
+  }
   if (file.exists(cache)) {
     silb <- utils::read.csv(cache, stringsAsFactors = FALSE)
     if (!all(c("Team", "OR", "OR_lo", "OR_hi") %in% names(silb))) { say("The Silberzahn file has unexpected columns; panel skipped."); silb <- NULL }

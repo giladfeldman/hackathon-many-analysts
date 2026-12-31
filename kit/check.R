@@ -4,8 +4,8 @@
 # Rules:
 #   1. result.json has every required field          4. PREREG.Rmd gives a byte-identical result.json twice,
 #   2. ci_low < gap_pct < ci_high, n from 300 to 397     each time in a fresh R process
-#   3. the sign (and the number) match a re-fit       5. PREREG.Rmd is signed, was locked before the real data,
-#      of your model formula                             and only its data line changed since
+#   3. the sign (and the number) match a re-fit       5. PREREG.Rmd is signed and locked, and only its data line
+#      of your model formula                             changed since
 #                                                    6. flag: |gap| > 30%, any deviation, data seen first,
 #                                                       text and analysis that do not say the same
 if (!file.exists("tools/home.R")) { .f <- tryCatch(sys.frame(1)$ofile, error = function(e) NULL); if (is.null(.f)) { .a <- grep("^--file=", commandArgs(FALSE), value = TRUE); if (length(.a)) .f <- sub("^--file=", "", .a[1]) }; if (!is.null(.f) && file.exists(file.path(dirname(.f), "tools", "home.R"))) setwd(dirname(normalizePath(.f))) }
@@ -76,8 +76,8 @@ check_main <- function() {
   if (length(why) == 0 && !identical(rmd_data_source(), "real"))
     why <- c(why, "PREREG.Rmd still loads the simulated data: change  load_salaries(\"simulated\")  to  load_salaries(\"real\"), save, run check.R again.")
   if (length(why)) { fail(5, paste(why, collapse = " ")); return(finish(cd, fails, flags, notes, NULL)) }
-  pass(5, if (isTRUE(lock_status()$lock$after_data)) "PREREG.Rmd is signed and locked, and only its data line changed since. The real data were opened before the lock: see rule 6."
-          else "PREREG.Rmd is signed, was locked before the real data, and only its data line changed since.")
+  pass(5, if (isTRUE(lock_status()$lock$after_data)) "PREREG.Rmd is signed and locked, and only its data line changed since. The kit's records show the real results before the lock: see rule 6."
+          else "PREREG.Rmd is signed and locked, and only its data line changed since. (The kit's own records show no earlier look at the real data. That is a record, not a proof: the data are in the folder.)")
 
   # ---- rule 4: two fresh runs, byte-identical result.json
   say("      knitting PREREG.Rmd twice in fresh R processes (up to a minute)...")
@@ -149,7 +149,7 @@ check_main <- function() {
   if (fx$ok && method != "lm") fx <- list(ok = FALSE, why = paste0("method is \"", method, "\"; the estimate must come from lm() via report_gap() and write_result() (method \"lm\"). Other models go in robustness = list(...)."))
   else if (fx$ok && se_type != "classical" && length(bm) != 3) fx <- list(ok = FALSE, why = paste0("se_type is \"", se_type, "\"; check.R can re-check a classical CI or a report_gap() bootstrap CI only. Report the classical CI as the estimate and put robust standard errors in robustness = list(...)."))
   else if (fx$ok && length(bm) == 3 && (as.integer(bm[2]) < BOOT_MIN || as.integer(bm[2]) > BOOT_MAX)) fx <- list(ok = FALSE, why = sprintf("a bootstrap needs %d to %d draws; this one has %s.", BOOT_MIN, BOOT_MAX, bm[2]))
-  else if (fx$ok && length(bm) == 3 && !is.null(res$p_value)) fx <- list(ok = FALSE, why = "a bootstrap CI has no p-value in this kit: leave p_value out (report_gap() sets it to NA, write_result() omits it).")
+  else if (fx$ok && length(bm) == 3 && !is.null(res$p_value)) fx <- list(ok = FALSE, why = "a bootstrap CI has no p-value in this kit: leave p_value out (report_gap() sets it to NA, write_result() writes null).")
   d <- salaries_raw()
   refit <- NULL
   if (!fx$ok) fail(3, fx$why)
@@ -254,7 +254,7 @@ finish <- function(cd, fails, flags, notes, res) {
     if (is.null(res$p_value)) "NA" else sprintf("%.4f", res$p_value), as.integer(res$n), scale, rank_in,
     if (length(covs)) paste(gsub("[^A-Za-z0-9._^()]", "", clean(covs)), collapse = "+") else "none",
     cd$card_id, paste(gsub("\\s+", "", clean(as_chr(res$ai_models_used))), collapse = "+"),
-    { dv <- as_chr(res$deviations_from_prereg); sum(nzchar(trimws(dv))) },
+    { dv <- as_chr(res$deviations_from_prereg); paste0(sum(nzchar(trimws(dv))), if (isTRUE(lock_status()$lock$after_data)) "+seen") },
     if (is.null(rv)) "NA" else paste0(rv$found_you, "/", rv$found_A, "/", rv$found_B, if (late_review(rv)) "*" else "", if (isTRUE(rv$blanket_you)) "!" else ""),
     if (is.null(rv)) "NA" else rv$planted_total,
     if (is.null(rv)) "NA" else paste0(rv$ai_flags_accepted, "/", rv$ai_flags_total)), collapse = ";")

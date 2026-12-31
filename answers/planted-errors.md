@@ -1,6 +1,6 @@
 # The planted errors, and what only looks wrong
 
-If you read this before step 2.1, you cannot find out what you would have caught yourself. Step 2.4 shows the same list.
+If you read this before step 2.1, you cannot find out what you would have caught yourself. Step 2.4 shows the same list. "Serious" and "small" are our judgement; a reviewer may weigh them differently.
 
 | | Where | What is wrong | Repair |
 |---|---|---|---|

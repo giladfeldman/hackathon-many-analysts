@@ -1,6 +1,6 @@
 {
  "name": "many-analysts",
- "version": "1.0.0",
+ "version": "1.0.1",
  "learner_docs": [
   "LEARN.md",
   "TEACH.md",
@@ -25,7 +25,14 @@
  ],
  "video": "",
  "not_supported": {},
- "allow": [],
+ "allow": [
+  {"check": "named-files", "file": "LEARN.md", "text": "PLOTS-PROMPT.txt", "reason": "the kit makes this file while you work"},
+  {"check": "named-files", "file": "TEACH.md", "text": "submission.txt", "reason": "the kit makes this file while you work"},
+  {"check": "named-files", "file": "TEACH.md", "text": "pool_out/forest.png", "reason": "the kit makes this file while you work"},
+  {"check": "named-files", "file": "TEACH.md", "text": "PREREG-SIMULATED.docx", "reason": "the kit makes this file while you work"},
+  {"check": "named-files", "file": "TEACH.md", "text": "build/planted-key.txt", "reason": "the text says that the whole project is needed for this"},
+  {"check": "named-files", "file": "TEACH.md", "text": "build/make_key.R", "reason": "the text says that the whole project is needed for this"}
+ ],
  "tests": [
   {
    "name": "the whole route, with and without an AI",

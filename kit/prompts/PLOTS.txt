@@ -1,4 +1,6 @@
 Optional last step: add 2-3 exploratory figures to my manuscript using the R package BetterGG.
+0. Look at the line  dat <- load_salaries(...)  in PREREG.Rmd. If it says "simulated", tell me that the figures would show the shuffled data, and stop:
+   steps 3.2 and 3.3 come first.
 1. If FINAL.Rmd does not exist yet, copy PREREG.Rmd to FINAL.Rmd. Work ONLY in FINAL.Rmd: never change PREREG.Rmd.
 2. Read the BetterGG README: https://github.com/giladfeldman/BetterGG (README.md). Tell me in 3 lines what
    the package does and which of its functions suit my data (salary by sex, by rank, by years since PhD).

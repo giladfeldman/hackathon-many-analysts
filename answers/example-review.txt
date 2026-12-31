@@ -1,5 +1,6 @@
 A real review of the draft PREREG.Rmd, written by a free AI model (mimo-v2.6-flash-free, 26 December 2026). Only its numbering was changed.
-Some points are right and some are not. Judge every one.
+Some points are right and some are not. Judge every one. SERIOUS and MINOR are its own opinion; the list of planted errors weighs some of them differently.
+(It also names salaries.csv, the real data, which it was not meant to open. Since version 1.0.1 the menu gives a reviewer a folder without that file.)
 
 A1 | SERIOUS | Method > Measures / Analysis Plan vs code chunk "model" | The text says the covariates are discipline, years since the PhD and academic rank, but the fitted model is lm(log(salary) ~ female + discipline + yrs.service): it uses years of service instead of years since the PhD and drops rank entirely, so the reported gap is not the preregistered one | Change the code to lm(log(salary) ~ female + discipline + yrs.since.phd + rank, data = dat), or change the text to name yrs.service and drop rank - keep them identical
 A2 | SERIOUS | Analysis Plan vs code chunk "model" | The decision rule contradicts itself: the text says H1 is supported if the gap is negative and p < .05 (alpha = .05), but the code computes supported <- g$gap_pct < 0 && g$p_value < .10, so H1 can be declared supported at p = .07 | Use g$p_value < .05 in the code (or state alpha = .10 in the text); alpha, the rule and the code must be the same number

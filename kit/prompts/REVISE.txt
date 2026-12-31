@@ -8,6 +8,8 @@ Revise my preregistration manuscript PREREG.Rmd.
    there. Take results out of the abstract.
 4. Keep these unchanged: the line  dat <- load_salaries("simulated")  (never "real"), the source("report_gap.R")
    line, set.seed(...), report_gap(fit) and the write_result(...) chunk (update its covariates = to match the model).
+   If my choices leave people out: make dat smaller right after the data line, say so in the Analysis Plan, and give write_result() both exclusions = "in words"
+   and subset_r = "the R condition that keeps the rows", for example subset_r = "yrs.since.phd <= 40".
    The model must be lm() with log(salary) or salary as the outcome and female (or sex) once, as a main effect.
 5. Do not invent references. Do not load the real data.
 6. Knit with: Rscript knit.R    (makes PREREG-SIMULATED.docx). If it fails, fix the error and knit again.

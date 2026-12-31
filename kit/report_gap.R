@@ -25,7 +25,7 @@ load_salaries <- function(source = c("simulated", "real")) {
   source <- match.arg(source)
   if (source == "simulated") {
     d <- salaries_sim()
-    lab <- "simulated random data (salaries_sim.csv: every column shuffled, so no real effects; for planning only)"
+    lab <- "simulated random data (salaries_sim.csv: shuffled, so no real effects; for planning only)"
   } else {
     st <- lock_status()
     if (!isTRUE(st$ok)) {

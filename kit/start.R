@@ -64,6 +64,7 @@ if (is.null(d)) {
 } else {
   say(sprintf("Data: %d professors, %d women, %d men, %d columns: %s", nrow(d), sum(d$female), sum(d$male), 6L,
               "rank, discipline, yrs.since.phd, yrs.service, sex, salary"))
+  say("  (The kit opened the real table only to count it. It shows you nothing about pay yet.)")
 }
 
 # ---- 2b. R Markdown: rmarkdown + knitr + pandoc (the converter that makes the .docx)
@@ -80,7 +81,7 @@ if (!requireNamespace("rmarkdown", quietly = TRUE)) {
   else { say("PROBLEM: pandoc (makes the Word file) is missing and could not be installed. Install RStudio or Quarto (https://quarto.org)."); ok <- FALSE }
 }
 d_sim <- tryCatch(salaries_sim(), error = function(e) { say("PROBLEM: ", conditionMessage(e)); NULL })
-if (is.null(d_sim)) ok <- FALSE else say("Simulated data: salaries_sim.csv, ", nrow(d_sim), " rows (every column shuffled: no real effects)  OK")
+if (is.null(d_sim)) ok <- FALSE else say("Simulated data: salaries_sim.csv, ", nrow(d_sim), " rows (shuffled: no real effects)  OK")
 
 # ---- 3. card, seed, code word
 have_card <- file.exists("card.txt")
@@ -97,6 +98,7 @@ if (have_card && !new_card) {
   set.seed(seed)
   card_id <- if (!is.na(chosen_card)) chosen_card else sample(names(CARDS), 1)
   code <- sprintf("%s-%s-%02d", sample(ADJ, 1), sample(ANIMAL, 1), sample(10:99, 1))
+  if (!is.null(read_lock()$code_word)) code <- read_lock()$code_word   # a new card for a locked plan keeps the word that signed it
   cd <- list(code_word = code, card_id = card_id,
              card_text = CARDS[[card_id]],
              seed = as.character(seed),

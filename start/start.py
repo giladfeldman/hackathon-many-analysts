@@ -63,10 +63,10 @@ def main():
     def tell(event, **more):
         if share and release:
             share.event(ROOT, event=event, hackathon=release["name"], version=release["version"], run="again" if again else "first", **more)
+    if share:
+        share.ask_if_needed()                # the question comes before anything goes over the internet
     if free:
         free.refresh()
-    if share:
-        share.ask_if_needed()
     tell("start")
     try:
         marker.write_text("The hackathon was started here before.\n")
@@ -92,6 +92,8 @@ def main():
     if me.get("run"):
         try:
             return subprocess.run(command(me["run"]), cwd=ROOT).returncode
+        except KeyboardInterrupt:
+            return 0
         except OSError:
             print(f"  {me['run'][0]} was not found on this computer. Follow LEARN.docx; it shows the way without it.")
     return 0

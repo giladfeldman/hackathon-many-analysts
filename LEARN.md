@@ -5,6 +5,9 @@ result among 32 analyses of the same data. You can stop after any part and conti
 
 **Only 45 minutes?** Do steps 1.1 and 1.2, then 4.2 (answer `y`: the plan then stays unlocked) and 4.3.
 
+**Want to be surprised?** Then read this guide step by step. Nothing in the kit is hidden from you, so you can also spoil it: the folder `answers`, `TEACH.docx`, the slides
+and the section *Numbers to compare with* near the end hold the errors and the results. Your guess and your plan are worth most when you make them first.
+
 ## Before you start
 1. If this is still inside the zip: unpack the whole zip first (right-click > *Extract All* on Windows, double-click on a Mac), best in Documents.
 2. Do the task in `tasks/before.docx` (7 minutes, no help). Type your answers in the file, or write them on paper. You do a similar one at the end. It is feedback for yourself, not a test.
@@ -14,7 +17,7 @@ result among 32 analyses of the same data. You can stop after any part and conti
    and does the computer work. All your files are in the folder `kit`; save them, close them, and go back to the menu.
 
 **You need two free programs**, both with the suggested settings: Python (https://www.python.org/downloads/) for the menu, and R (https://cran.r-project.org) for the
-analysis. If one is missing, the start file says so. The first start may take some minutes and needs the internet.
+analysis. If one is missing, the start file says so. The first start may take some minutes and needs the internet: it fetches what is missing, such as two R packages, and Python if this computer has the helper program `uv`.
 **A free AI is optional**: see below.
 
 **A word you do not know?** See *Words you will meet*, near the end of this guide.
@@ -24,7 +27,7 @@ analysis. If one is missing, the start file says so. The first start may take so
 
 ## The free AI: get it, open it, change it
 It is optional: every step also works without it.
-1. **Get it:** OpenCode is free, https://opencode.ai. Its own free models need no account. **Never enter a bank card.** If a page asks for one, close it.
+1. **Get it:** OpenCode is free, https://opencode.ai. Its own free models needed no account when we last looked (26 December 2026); such offers change. **Never enter a bank card.** If a page asks for one, close it.
 2. **Use it:** the menu finds it, sends the requests and offers a free model. You can also open the folder `kit` in OpenCode yourself, choose a free model, and paste a
    request from this guide.
 3. **It stops, is silent, or says that a limit is reached:** the menu offers the next free model. In OpenCode itself, press Stop, choose another free model, and write
@@ -74,6 +77,9 @@ with `fit <-`. Do they say the same?
 **Ask the AI:**
 > Read REVIEW-A-PROMPT.txt and do exactly what it says.
 
+The menu gives each reviewer a separate folder with only the plan, its helper script and the shuffled data, so the answers are not there. If you ask an AI yourself in the folder
+`kit`, only the request tells it what not to read.
+
 **You should see:** `REVIEW-A.txt`, and `REVIEW-B.txt` from a second model: numbered lines such as `A1 | SERIOUS | where | what is wrong | how to fix it`.
 
 **Without the AI:** answer `n`. The menu then gives you a review that a free AI wrote earlier about this same plan, as `REVIEW-A.txt`. There is no reviewer B on
@@ -82,12 +88,14 @@ this route: write `none` for B in step 2.4.
 ### Step 2.3: Judge the reviewers
 **Do this:** choose `2.3`. For every point write a line in `JUDGE.txt`: accept or reject, and why. Open the place it is about before you decide.
 
-**You should see:** your verdicts, such as `A4 | accept | the data have 397 rows, I counted them in salaries.csv`.
+**You should see:** your verdicts, such as `A4 | accept | the data have 397 rows, I counted them in salaries_sim.csv`.
 
 ### Step 2.4: See the planted errors
 **Do this:** choose `2.4`. Then fill in `RATING.txt`: who caught what, you or the AI? (Script: `reveal.R`)
 
 **You should see:** `The planted errors (6: 3 serious, 3 small)`, each with the place and the repair. Below it are four things that look wrong but are right.
+A reviewer may call an error serious that our list calls small, or the other way round. That is its opinion against ours: rate whether it *found* the error. It may also be right about something that
+we did not plant; then accept it in `JUDGE.txt`.
 
 **Check yourself:** Did you or an AI call something an error that is on the second list? The usual wrong idea is that more remarks make a better review.
 A false alarm costs time, and "repairing" it can break something that was right. An example from our own test: the abstract ends with "We discuss what the
@@ -103,11 +111,13 @@ finished paper, but no error in a plan: the discussion is written after the resu
 **Do this:** choose `3.1`. First write your choices in `MY-CHOICES.txt`. The most important one: do you compare women and men **of the same rank**? If women
 are promoted more slowly, part of the pay gap runs through rank, and holding rank equal takes that part away. Leaving rank out keeps it in.
 Neither is a mistake. They answer different questions. (And "the gap within a rank" is not simply "discrimination": rank itself comes after sex, and things that
-nobody measured can affect both promotion and pay.)
-Then change `PREREG.Rmd`: repair the errors, and make the text, the line that starts with `fit <-`, and the list `covariates =` follow your choices. The text names them in five places: the abstract, the
-hypothesis (H1), *Measures*, *Analysis Plan* and the caption of Table 1.
+nobody measured can affect both promotion and pay.) Discipline, years since the PhD and years of service also come after sex, so holding them equal changes the question too. Rank is only
+the clearest case.
+Then change `PREREG.Rmd`: repair the errors, and make the text, the line that starts with `fit <-`, and the list `covariates =` follow your choices. The text names them in four places: the abstract, the
+hypothesis (H1), *Measures* and *Analysis Plan*.
 The names in the data are `discipline`, `yrs.since.phd`, `yrs.service` and `rank`. A complete model line looks like this:
 `fit <- lm(log(salary) ~ female + discipline + yrs.since.phd, data = dat)`. This one leaves rank out. It shows the form, not the right answer.
+Do you leave people out? Then add a line below `dat <- ...`, such as `dat <- dat[dat$yrs.since.phd <= 40, ]`, say it in the *Analysis Plan*, and tell `write_result(...)`: `exclusions = "more than 40 years since the PhD", subset_r = "yrs.since.phd <= 40"`.
 The invented source goes twice: the sentence with its "about 7%" in the introduction, and its entry in the references.
 
 **Ask the AI:** (answer `y` in the menu)
@@ -128,11 +138,11 @@ can be seen. The lock is a record of what you decided and when. It does not prov
 ### Step 3.3: Open the real data
 **Do this:** choose `3.3`. The menu changes one word in your file: `"simulated"` becomes `"real"`. Compare the result with your guess in `MY-NOTES.txt`.
 
-**You should see:** two Word files side by side with the same sentences and different numbers. If you hold discipline, years since the PhD and
-rank equal, on the log scale, the real one says that women earned 4.1% less, 95% CI [-9.8, 1.9].
+**You should see:** two Word files side by side with the same sentences and different numbers. Your number depends on your
+choices. The result of one common choice stands in *Numbers to compare with*, near the end.
 
-**Check yourself:** The interval in this example includes zero. Does that show that there is no gap? The usual wrong answer is yes. It shows that these
-data, with 39 women, fit both a gap of almost 10% and no gap at all. "We cannot tell" is different from "there is none".
+**Check yourself:** Does your interval include zero, or would it with another choice? Does that show that there is no gap? The usual wrong answer is yes. An interval that includes zero shows that these
+data, with 39 women, fit both no gap and a gap as large as the other end of the interval. "We cannot tell" is different from "there is none".
 
 ## Part 4: Your answer among 32 analyses (25 minutes)
 *Serves: O4, O2*
@@ -141,7 +151,7 @@ data, with 39 women, fit both a gap of almost 10% and no gap at all. "We cannot 
 
 ### Step 4.1: Check your number
 **Do this:** choose `4.1`. The menu makes your result twice and computes it again in another way. It takes up to two minutes. Meanwhile,
-write in `MY-NOTES.txt`: if you left rank out, or put it in, how would your number change? (Script: `check.R`)
+write in `MY-NOTES.txt`, which the menu opens: if you had made the other choice about rank, how would your number change? (Script: `check.R`)
 
 **You should see:** `ALL RULES PASS`, and one line with your code word and your result. In a class, that is the line you hand in.
 
@@ -149,8 +159,10 @@ write in `MY-NOTES.txt`: if you left rank out, or put it in, how would your numb
 **Do this:** choose `4.2`. We ran every combination of five choices: salary in dollars or on a log scale, and discipline, years since the PhD, years of
 service and rank, each in or out. (Script: `all_analyses.R`)
 
-**You should see:** a picture with 32 dots and yours. The gap runs from -12.2% to -3.8%; the minus means that women earn less. Without rank, 6 of 16 intervals exclude zero. With rank, none
-of 16 does. That does not show that there is no gap within a rank: all 16 of those intervals also fit a gap of more than 9%. The numbers of all 32 are in `all-analyses.csv`. In the 16 analyses in dollars, the gap is a percentage of the average pay of the men.
+**You should see:** a picture with 32 dots and yours; a minus means that women earn less. The squares under each dot say which choices were made: filled is yes. Count for yourself: how many of the 16 intervals without rank exclude
+zero, and how many of the 16 with rank? The menu prints the answer, and it also stands in *Numbers to compare with*. All 32 are in `all-analyses.csv`.
+The two scales do not measure exactly the same. In dollars, the gap is a difference in average pay, given as a percentage of the average pay of the men. On the log scale it compares typical pay (the geometric
+mean), which a few very high salaries move less. Here the two are close; in other data they need not be.
 
 **Check yourself:** Which choice moves the answer most? The usual wrong answer is "log or dollars". Compare the two colours: it is rank. And are these 32
 research teams who disagree? No. They are our own analyses, made by one program. In real life, 29 teams did analyse one data set, and
@@ -160,7 +172,7 @@ their answers differed too (Silberzahn et al., 2018, https://doi.org/10.1177/251
 **Do this:** choose `4.3` and write the lines under *AT THE END* in `MY-NOTES.txt`. Answer this too: if somebody shows you only *one* of the 32
 results, what would you ask?
 
-**You should see:** your guess from step 1.1, your result, and what you make of them, in one file. The menu has filled in the numbers.
+**You should see:** your guess from step 1.1, your result, and what you make of them, in one file. The menu has filled in the numbers, if you did step 4.2.
 
 ## Where was the AI wrong, and how did you know?
 Write down one thing an AI got wrong or missed, and what you opened to find out: the source, the data or the code. "It looked wrong" is not a check.
@@ -175,6 +187,12 @@ Then do `tasks/after.docx` and compare your points with `answers/tasks-key.docx`
 
 What does this not show? Pay at one US college in 2008-09. It does not say why ranks differ, and nothing about today or other places.
 
+## Numbers to compare with
+**Step 3.3.** With discipline, years since the PhD and rank held equal, on the log scale, women earned 4.1% less, 95% CI [-9.8, 1.9]. The interval includes zero, and it also fits a gap of almost 10%.
+
+**Step 4.2.** The gap runs from -12.2% to -3.8%. Without rank, 6 of 16 intervals exclude zero. With rank, none of 16 does. That does not show that there is no gap within a rank: all 16 of those intervals
+also fit a gap of more than 9%.
+
 ## Words you will meet
 | Word | What it means here |
 |---|---|
@@ -183,9 +201,9 @@ What does this not show? Pay at one US college in 2008-09. It does not say why r
 | Model | The line that starts with `fit <-`: what is compared, and what is held equal |
 | Log scale | Salaries are turned into logarithms before the comparison. Differences then become percentages, and a few very high salaries weigh less |
 | *b*, SE | The difference the regression finds, and how uncertain it is (standard error) |
-| 95% confidence interval (CI) | The range of values that fit the data well |
-| *p*, alpha | *p* is small when a difference this large would be rare if there were no difference at all. Alpha is the limit chosen beforehand, here .05 |
-| Two-sided | The test counts a gap in either direction, not only the one you expect |
+| 95% confidence interval (CI) | The range of values that fit the data well, if the model is right. If many studies were done the same way, about 95 of 100 such intervals would hold the true value |
+| *p*, alpha | *p* is small when a difference this large *or larger* would be rare if there were no difference at all and the model were right. Alpha is the limit chosen beforehand, here .05 |
+| Two-sided | The test counts a gap in either direction, not only the one you expect. The plan calls the hypothesis supported only when the gap is in the expected direction, so chance alone gives that verdict in about 2.5 of 100 studies, not 5 |
 | Planted error | A mistake we put in on purpose |
 | `PREREG.Rmd`, knitting | A text file with sentences and R code. Knitting runs the code and makes the Word file (a program called pandoc does the last part) |
 | Inline code | A piece of code inside a sentence, such as `` `r nrow(dat)` ``. The Word file shows its result: 397 |

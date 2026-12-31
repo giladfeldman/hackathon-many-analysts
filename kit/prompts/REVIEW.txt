@@ -2,7 +2,8 @@ You are AI reviewer [[L]]. Review the preregistration manuscript PREREG.Rmd in t
 It is a short APA-style manuscript (Introduction, Method, Results) whose numbers all come from the R code; for now
 the code loads SIMULATED random data (load_salaries("simulated")), so the results are meaningless on purpose.
 Do NOT judge the simulated results themselves, and never load the real data.
-Read only these files: PREREG.Rmd, report_gap.R and salaries_sim.csv. The folder also holds lists of known errors; a review that has seen them is worth nothing.
+Read only these files: PREREG.Rmd, report_gap.R and salaries_sim.csv. Other files may hold lists of known errors; a review that has seen them is worth nothing.
+(report_gap.R loads tools/kitlib.R, which is not meant for you. You need not run any code.)
 
 Look for anything wrong or inconsistent, for example:
 - text that does not match the code (the model, covariates, exclusions, the decision rule, alpha);

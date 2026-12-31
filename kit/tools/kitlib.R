@@ -6,7 +6,7 @@
 # Contents: JSON read/write, SHA-256 (pure R, so it works on every R version), the seal codec,
 # card.txt reader, the data loader with the lock guard, and small file helpers.
 
-KIT_VERSION <- "1.0.0"
+KIT_VERSION <- "1.0.1"
 RMD <- "PREREG.Rmd"
 SIM_FILE <- "salaries_sim.csv"
 SALARIES_N <- 397L
@@ -274,7 +274,8 @@ salaries_raw <- function() {
   prep_salaries(utils::read.csv("salaries.csv", stringsAsFactors = FALSE))
 }
 # Simulated random data: the same columns and the same mix of ranks, disciplines and sexes as the real data,
-# but every column shuffled on its own, so nothing is related to anything (any "effect" in it is chance).
+# but shuffled, so sex, rank, discipline and pay have nothing to do with each other (any "gap" in it is chance).
+# The two columns with years were shuffled as a pair, so they still belong together.
 salaries_sim <- function() {
   if (!file.exists(SIM_FILE)) stop(SIM_FILE, " is missing: unzip the kit again.", call. = FALSE)
   prep_salaries(utils::read.csv(SIM_FILE, stringsAsFactors = FALSE))
@@ -346,17 +347,25 @@ read_correct <- function(f = ".planted-key.sealed") {
   ln <- strsplit(seal_decode(read_text(f), PLANTED_PASS), "\n")[[1]]
   strsplit(ln[grepl("^OK[0-9]+ \\|", ln)], " | ", fixed = TRUE)
 }
+# The covariates that a piece of text names as held equal, as far as a program can read that.
+covs_named <- function(x) {
+  x <- gsub("\\s+", " ", paste(x, collapse = " "))
+  # leave out what is said NOT to be held equal, up to the end of that sentence: "but not rank", "we leave rank out"
+  x <- gsub("(^|[.,;:]| but | and )((?!,| but | and |[.;:]).)*\\b(not|without|leave|leaves|leaving|left|omit|omits|omitted|exclud(e|es|ed|ing)|drop(s|ped|ping)?|remov(e|es|ed|ing)|ignor(e|es|ed|ing))\\b[^.;:]*", " ", x, perl = TRUE, ignore.case = TRUE)
+  names(COV_WORDS)[vapply(COV_WORDS, function(w) grepl(w, x, ignore.case = TRUE, perl = TRUE), TRUE)]
+}
+plan_part <- function(words) regmatches(words, regexpr("(?s)\n## Analysis Plan[ \t]*\n.*?(?=\n#|$)", words, perl = TRUE))
 # Which planted errors are still in the manuscript, as far as a program can see. Used by lock.R; it advises, never stops you.
 still_there <- function(txt) {
   t <- gsub("[[:space:]]+", " ", txt)
   model <- plan_model(txt)
   abstract <- regmatches(txt, regexpr("(?m)^abstract:.*$", txt, perl = TRUE))
-  c(E1 = !is.null(model) && !"rank" %in% model$covs && grepl("controlling for discipline, years since the PhD and academic rank", t, fixed = TRUE),
-    E2 = any(grepl("[0-9.]+% (less|more|lower|higher)|CI [[]-?[0-9]", abstract)), E3 = grepl("Hendricks|gap of about 7%", t), E4 = grepl("p_value *<=? *0?[.]10?\\b", t, perl = TRUE),
-    E5 = grepl("398 professors", t, fixed = TRUE), E6 = grepl("Regression of Salary in Dollars", t, fixed = TRUE) && !is.null(model) && grepl("log", model$outcome))
+  c(E1 = !is.null(model) && !"rank" %in% model$covs && all(c("rank", "yrs.since.phd") %in% covs_named(plan_part(gsub("(?s)\n```[{]r.*?\n```", "\n", txt, perl = TRUE)))),
+    E2 = any(grepl("[0-9.]+% (less|more|lower|higher)|CI [[]-?[0-9]", abstract)), E3 = grepl("Hendricks|about 7%|Journal of Academic Compensation", t), E4 = grepl("p_value *<=? *0?[.]10?\\b", t, perl = TRUE),
+    E5 = grepl("\\b398\\b", t), E6 = grepl("Table 1[.][^\"]*[Dd]ollars", t) && !is.null(model) && grepl("log", model$outcome))
 }
 # Does a plan say one thing and do another? Used before the lock, with the real data, and by check.R. It informs and never stops you.
-COV_WORDS <- c(discipline = "\\bdisciplines?\\b", yrs.since.phd = "years since (the |their |a )?(Ph\\.?D|doctorate)", yrs.service = "years (of|in) service", rank = "\\brank\\b")
+COV_WORDS <- c(discipline = "\\bdisciplines?\\b", yrs.since.phd = "years (since|after) (the |their |a )?(Ph\\.?D|doctorate)", yrs.service = "years (of|in) service|service years|length of service", rank = "\\brank\\b")
 COV_NAMES <- c(discipline = "discipline", yrs.since.phd = "years since the PhD", yrs.service = "years of service", rank = "rank")
 cov_list <- function(v) if (length(v)) paste(COV_NAMES[v], collapse = ", ") else "nothing"
 MODEL_HELP <- paste("The kit checks one kind of model: lm(), with log(salary) or salary on the left, and female once, without * or : behind it. For example",
@@ -397,13 +406,8 @@ plan_notes <- function(txt) {
   m <- plan_model(txt)
   if (is.null(m)) return("the program could not read the line that starts with fit <- , so it compared nothing. Compare it with your text yourself")
   words <- gsub("(?s)\n```[{]r.*?\n```", "\n", txt, perl = TRUE)
-  part <- regmatches(words, regexpr("(?s)\n## Analysis Plan[ \t]*\n.*?(?=\n#|$)", words, perl = TRUE))
-  named <- function(x) {
-    x <- gsub("\\s+", " ", paste(x, collapse = " "))
-    # leave out what is said NOT to be held equal, up to the end of that sentence: "but not rank", "we leave rank out"
-    x <- gsub("(^|[.,;:]| but | and )((?!,| but | and |[.;:]).)*\\b(not|without|leave|leaves|leaving|left|omit|omits|omitted)\\b[^.;:]*", " ", x, perl = TRUE, ignore.case = TRUE)
-    names(COV_WORDS)[vapply(COV_WORDS, function(w) grepl(w, x, ignore.case = TRUE, perl = TRUE), TRUE)]
-  }
+  part <- plan_part(words)
+  named <- covs_named
   out <- character(0)
   if (length(part)) {
     if (!setequal(named(part), m$covs)) out <- paste0("the paragraph Analysis Plan seems to hold equal: ", cov_list(named(part)), "; the model holds equal: ", cov_list(m$covs),
@@ -418,6 +422,7 @@ plan_notes <- function(txt) {
 plain_error <- function(msg) {
   if (grepl("could not find function \"f1\"|object 'g' not found", msg)) return("A computed number stands in the abstract, or above the line g <- . Take it out of there: the abstract is read before the analysis has run.")
   if (grepl("needs a model made with lm|must appear exactly once|outcome must be|No sex term|subscript out of bounds", msg)) return(MODEL_HELP)
+  if (grepl("missing value where TRUE/FALSE needed|argument is not interpretable as logical", msg)) return("A test got no answer (NA). Often: a bootstrap interval has no p-value in this kit, and the line supported <- needs one. Use report_gap(fit) for the result, and put the bootstrap next to it as an extra.")
   if (grepl("unexpected|parse|incomplete", msg)) return("A bracket, a comma or a quotation mark is missing or too many in one of the code parts. The line number counts from the start of that part. Look at the lines you changed last.")
   if (grepl("object '[^']+' not found", msg)) return("A name in the code does not exist. The names in the data are female, discipline, yrs.since.phd, yrs.service, rank and salary. Capitals count.")
   "Look at the line the error names. If that does not help, copy the message to the AI."

@@ -1,9 +1,15 @@
 # What was tested, and what was not
 
-Version 1.0.0. The zip offered for download has SHA-256: bf683a031b481915e059ee712eebada4a436b4d1db5316d2445d66e44ca14143
+Version 1.0.1. The zip offered for download has SHA-256: 3300117935228ac50e9569d800d7090dbbf77f060e8ced703880e6e60dc62cad
+
+Which version a row is about: rows dated 2026-12-26 were done with version 1.0.0 or a build before it, and were not repeated unless a later row says so.
+Rows dated 2026-12-31 or later were done with 1.0.1. What changed between the two: `CHANGELOG.md`.
 
 | What | Where | How we know | Result | Date |
 |---|---|---|---|---|
+| Kit tests: 19 of 20, among them the whole route without an AI, the AI steps with a stand-in, damaged and locked files, a plan changed after the lock, pooling a class. The one left out downloads pandoc: our connection was too slow for it that day | Windows 11, R 4.4, source folder | LOCAL-OS, and STUB for the AI steps | passed | 2026-12-31 |
+| One AI review of the plan (step 2.2, reviewer A) in the new folder that holds only the plan, its helper script and the shuffled data | Windows 11, OpenCode | REAL-AI: deepseek-v4.1-flash-free, on a build just before the last corrections of 1.0.1 | found all 6 planted errors. Reviewer B and the repair (step 3.1) were not repeated with a real AI | 2026-12-31 |
+| `tools/check.py --self-test`: one planted fault per check | Windows 11 | LOCAL-OS | 63 of 63 found | 2026-12-31 |
 | Whole route without an AI, through the menu | Windows 11, R 4.4 | LOCAL-OS: `tests/test_kit.py`, in a folder whose name has a space and a foreign letter | passed | 2026-12-26 |
 | Changing to another free model, and a request the menu cannot send | Windows 11 | STUB: a stand-in for the AI | passed | 2026-12-26 |
 | Two AI reviews of the plan (step 2.2), twice; the second time told to read only the plan, its helper script and the shuffled data | Windows 11, OpenCode 2.6 | REAL-AI: deepseek-v4.1-flash-free and mimo-v2.6-flash-free; gemini-4-hydrogen gave no answer within 5 minutes | both found all 6 planted errors, both times | 2026-12-26 |
