@@ -1,6 +1,6 @@
 # What was tested, and what was not
 
-Version 1.0.1. The zip offered for download has SHA-256: 3300117935228ac50e9569d800d7090dbbf77f060e8ced703880e6e60dc62cad
+Version 1.0.1. The zip offered for download has SHA-256: 536d405ad44d006cfa05110483886f0195d35b4f33a72d42420e990513339416
 
 Which version a row is about: rows dated 2026-12-26 were done with version 1.0.0 or a build before it, and were not repeated unless a later row says so.
 Rows dated 2026-12-31 or later were done with 1.0.1. What changed between the two: `CHANGELOG.md`.
