@@ -7,6 +7,7 @@ Rows dated 2026-12-31 or later were done with 1.0.1. What changed between the tw
 
 | What | Where | How we know | Result | Date |
 |---|---|---|---|---|
+| Start file, then every check and the whole route without an AI, on the unpacked zip of 1.0.1 | fresh computers at GitHub: Mac with an Apple chip, Mac with an Intel chip, Windows Server. R was installed by the test | REAL-OS: the workflow `real-computers.yml`; the same zip | passed on all three | 2027-01-01 |
 | Kit tests: 19 of 20, among them the whole route without an AI, the AI steps with a stand-in, damaged and locked files, a plan changed after the lock, pooling a class. The one left out downloads pandoc: our connection was too slow for it that day | Windows 11, R 4.4, source folder | LOCAL-OS, and STUB for the AI steps | passed | 2026-12-31 |
 | One AI review of the plan (step 2.2, reviewer A) in the new folder that holds only the plan, its helper script and the shuffled data | Windows 11, OpenCode | REAL-AI: deepseek-v4.1-flash-free, on a build just before the last corrections of 1.0.1 | found all 6 planted errors. Reviewer B and the repair (step 3.1) were not repeated with a real AI | 2026-12-31 |
 | `tools/check.py --self-test`: one planted fault per check | Windows 11 | LOCAL-OS | 63 of 63 found | 2026-12-31 |
