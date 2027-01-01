@@ -6,7 +6,7 @@
 # Contents: JSON read/write, SHA-256 (pure R, so it works on every R version), the seal codec,
 # card.txt reader, the data loader with the lock guard, and small file helpers.
 
-KIT_VERSION <- "1.0.2"
+KIT_VERSION <- "1.0.3"
 RMD <- "PREREG.Rmd"
 SIM_FILE <- "salaries_sim.csv"
 SALARIES_N <- 397L

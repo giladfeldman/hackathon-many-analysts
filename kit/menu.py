@@ -616,7 +616,7 @@ def do(step):
         print("  This took longer than half an hour and was stopped. Look at the internet connection, then choose the step again.")
         ok = False
     except OSError as e:
-        print(f"  {type(e).__name__}: {e}\n  Is the file open in another program, or is this folder read-only? Move the folder to Documents and try again.")
+        print(f"  {type(e).__name__}: {e}\n  If the file is open in another program, close it. If it is missing, unpack the zip again. If this folder is read-only, move it to Documents. Then choose this step again.")
         ok = False
     if ok and step not in state["done"]:
         state["done"].append(step)

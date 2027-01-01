@@ -1,12 +1,13 @@
 # What was tested, and what was not
 
-Version 1.0.2. The zip offered for download has SHA-256: c4f7034f58860255104843bfde03c69a4342d45783b67f931bb4901c57fb61c1
+Version 1.0.3. The zip offered for download has SHA-256: 6d1e3501bb4011db3976252d450921f50fb0f05b9cec63eb6439c97cd1c37b64
 
 Which version a row is about: rows dated 2026-12-26 were done with version 1.0.0 or a build before it, and were not repeated unless a later row says so.
-Rows dated 2026-12-31, and rows that name 1.0.1, were done with 1.0.1; rows that name 1.0.2 with this version. What changed: `CHANGELOG.md`.
+Rows dated 2026-12-31, and rows that name 1.0.1, were done with 1.0.1; rows that name 1.0.2 with 1.0.2; rows that name 1.0.3 with this version. What changed: `CHANGELOG.md`.
 
 | What | Where | How we know | Result | Date |
 |---|---|---|---|---|
+| Kit tests: 19 of 20, as below. The one left out downloads pandoc; our connection was too slow for it | Windows 11, source folder of 1.0.3 | LOCAL-OS, and STUB for the AI steps | passed | 2027-01-01 |
 | Kit tests: 19 of 20, as below, and the weighted analysis is no longer one of the 32. The one left out downloads pandoc; our connection was too slow for it | Windows 11, source folder of 1.0.2 | LOCAL-OS, and STUB for the AI steps | passed | 2027-01-01 |
 | One AI review of the plan (step 2.2, reviewer A) with the rules of 1.0.2: no web pages, no other folder, no commands | Windows 11, OpenCode | REAL-AI: nemotron-3.5-super-vl found all 6 planted errors; laguna-xs-2.1, gemini-3-flash-preview, gemini-3.5-flash-lite and gemini-flash-lite-latest found 2 to 4 | passed. Gemini-4-hydrogen, gemini-helium and nemotron-3.5-lightning wrote nothing within 5 minutes, so they left the list; OpenCode's own three free models wrote nothing either that day, but did on earlier days | 2027-01-01 |
 | The same reviewer, asked to open a web page | Windows 11, OpenCode | REAL-AI: gemini-3.5-flash-lite | refused by the rules, as intended | 2027-01-01 |

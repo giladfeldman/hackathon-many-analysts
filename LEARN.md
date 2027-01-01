@@ -13,7 +13,7 @@ and the section *Numbers to compare with* near the end hold the errors and the r
 2. Do the task in `tasks/before.docx` (7 minutes, no help). Type your answers in the file, or write them on paper. You do a similar one at the end. It is feedback for yourself, not a test.
 3. Double-click `START-WINDOWS.cmd` or `START-MAC.command`. If your computer warns you: on Windows choose *More info > Run anyway*; on a Mac open
    *System Settings > Privacy & Security* and choose *Open Anyway*.
-4. A window with a menu opens. Write the number of a step and press Enter, or only Enter for the next step. The menu opens the files you need
+4. A window with a menu opens. The first time a page also asks whether the kit may tell us, without your name, what worked and what did not; answer as you like, nothing is sent without your yes. Write the number of a step and press Enter, or only Enter for the next step. The menu opens the files you need
    and does the computer work. All your files are in the folder `kit`; save them, close them, and go back to the menu.
 
 **You need two free programs**, both with the suggested settings: Python (https://www.python.org/downloads/) for the menu, and R (https://cran.r-project.org) for the
@@ -53,8 +53,7 @@ sentences and the R code. (Script: `knit.R`)
 **You should see:** a paper of a few pages with an introduction, a method, one table and one figure. Its results mean nothing yet: they come from
 shuffled data, so that you can repair the plan before you know the answer.
 
-**Check yourself:** The Word file says "39 are women". Where does that number come from? Look for `sum(dat$female)` in `PREREG.Rmd`. The usual wrong
-answer is "somebody typed it". The code counted it, so it stays right when the data change. Now look for numbers that *were* typed.
+**Check yourself:** The Word file says "39 are women". Where does that number come from? Look for `sum(dat$female)` in `PREREG.Rmd`. *Answer first; what we say is at the end of this guide.*
 
 ## Part 2: Find what is wrong in it (45 minutes)
 *Serves: O1, O2*
@@ -97,10 +96,7 @@ this route: write `none` for B in step 2.4.
 A reviewer may call an error serious that our list calls small, or the other way round. That is its opinion against ours: rate whether it *found* the error. It may also be right about something that
 we did not plant; then accept it in `JUDGE.txt`.
 
-**Check yourself:** Did you or an AI call something an error that is on the second list? The usual wrong idea is that more remarks make a better review.
-A false alarm costs time, and "repairing" it can break something that was right. An example from our own test: the abstract ends with "We discuss what the
-size of the gap means for pay-equity audits". An AI reviewer wanted that sentence out, because the plan has no Discussion section. It is a fair remark about a
-finished paper, but no error in a plan: the discussion is written after the results. We would reject it, and say why.
+**Check yourself:** Did you or an AI call something an error that is on the second list? *Answer first; what we say is at the end of this guide.*
 
 ## Part 3: Make the plan yours, lock it, open the real data (45 minutes)
 *Serves: O3*
@@ -141,8 +137,7 @@ can be seen. The lock is a record of what you decided and when. It does not prov
 **You should see:** two Word files side by side with the same sentences and different numbers. Your number depends on your
 choices. The result of one common choice stands in *Numbers to compare with*, near the end.
 
-**Check yourself:** Does your interval include zero, or would it with another choice? Does that show that there is no gap? The usual wrong answer is yes. An interval that includes zero shows that these
-data, with 39 women, fit both no gap and a gap as large as the other end of the interval. "We cannot tell" is different from "there is none".
+**Check yourself:** Does your interval include zero, or would it with another choice? Does that show that there is no gap? *Answer first; what we say is at the end of this guide.*
 
 ## Part 4: Your answer among 32 analyses (25 minutes)
 *Serves: O4, O2*
@@ -164,9 +159,7 @@ zero, and how many of the 16 with rank? The menu prints the answer, and it also 
 The two scales do not measure exactly the same. In dollars, the gap is a difference in average pay, given as a percentage of the average pay of the men. On the log scale it compares typical pay (the geometric
 mean), which a few very high salaries move less. Here the two are close; in other data they need not be.
 
-**Check yourself:** Which choice moves the answer most? The usual wrong answer is "log or dollars". Compare the two colours: it is rank. And are these 32
-research teams who disagree? No. They are our own analyses, made by one program. In real life, 29 teams did analyse one data set, and
-their answers differed too (Silberzahn et al., 2018, https://doi.org/10.1177/2515245917747646).
+**Check yourself:** Which choice moves the answer most? And are these 32 research teams who disagree? *Answer first; what we say is at the end of this guide.*
 
 ### Step 4.3: What did you learn?
 **Do this:** choose `4.3` and write the lines under *AT THE END* in `MY-NOTES.txt`. Answer this too: if somebody shows you only *one* of the 32
@@ -210,6 +203,15 @@ also fit a gap of more than 9%.
 | The top of the file | The lines between the two `---`: title, author and abstract. It is read before the code runs, so computed numbers do not work there |
 | Lock, fingerprint | The menu computes a short code from your plan. If one letter of the plan changes, the code changes too |
 | Seed | A start number for chance, so that every run gives the same result |
+
+## Check yourself: what we say
+**Step 1.2.** The Word file says "39 are women". Where does that number come from? Look for `sum(dat$female)` in `PREREG.Rmd`. The usual wrong answer is "somebody typed it". The code counted it, so it stays right when the data change. Now look for numbers that *were* typed.
+
+**Step 2.4.** Did you or an AI call something an error that is on the second list? The usual wrong idea is that more remarks make a better review. A false alarm costs time, and "repairing" it can break something that was right. An example from our own test: the abstract ends with "We discuss what the size of the gap means for pay-equity audits". An AI reviewer wanted that sentence out, because the plan has no Discussion section. It is a fair remark about a finished paper, but no error in a plan: the discussion is written after the results. We would reject it, and say why.
+
+**Step 3.3.** Does your interval include zero, or would it with another choice? Does that show that there is no gap? The usual wrong answer is yes. An interval that includes zero shows that these data, with 39 women, fit both no gap and a gap as large as the other end of the interval. "We cannot tell" is different from "there is none".
+
+**Step 4.2.** Which choice moves the answer most? The usual wrong answer is "log or dollars". Compare the two colours: it is rank. And are these 32 research teams who disagree? No. They are our own analyses, made by one program. In real life, 29 teams did analyse one data set, and their answers differed too (Silberzahn et al., 2018, https://doi.org/10.1177/2515245917747646).
 
 ## If something goes wrong
 | You see | Do this |

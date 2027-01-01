@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.3 (2027-01-01)
+What a first user of the newer hackathons stumbled over, corrected here too:
+- The answers to *Check yourself* stand at the end of the guide, not next to the question.
+- The guide says that the first start asks about anonymous reports.
+- A missing file: the menu says to unpack the zip again.
+- Whoever contributes also allows the author to license the part commercially, as the README offers (`CONTRIBUTING.md`).
+
 ## 1.0.2 (2027-01-01)
 Corrections after a second outside review:
 - The AI reviewers that the menu starts can no longer open web pages. This repository is public, so they could have read the list of planted errors there.
