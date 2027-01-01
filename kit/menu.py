@@ -232,7 +232,7 @@ def opencode():
 
 REVIEWER_MAY_READ = ("PREREG.Rmd", "report_gap.R", "salaries_sim.csv")
 REVIEWER_RULES = {"$schema": "https://opencode.ai/config.json", "share": "disabled", "autoupdate": False,
-                  "permission": {"edit": "allow", "bash": "deny", "external_directory": "deny", "webfetch": "allow"}}
+                  "permission": {"edit": "allow", "bash": "deny", "external_directory": "deny", "webfetch": "deny", "websearch": "deny", "task": "deny"}}     # no web: this page is public, with its answers
 
 
 def reviewers_folder(letter):
@@ -251,7 +251,8 @@ def bring_back(folder, made):
     shutil.rmtree(folder, ignore_errors=True)
 
 
-RECORDS = ("card.txt", ".lock.json", ".PREREG-locked.Rmd", "salaries.csv", "salaries_sim.csv", ".planted-key.sealed", ".reveal.json", ".runs.log")   # no AI step has a reason to change these
+RECORDS = ("card.txt", ".lock.json", ".PREREG-locked.Rmd", "salaries.csv", "salaries_sim.csv", ".planted-key.sealed", ".reveal.json", ".runs.log",
+           "report_gap.R", "start.R", "lock.R", "check.R", "reveal.R", "all_analyses.R", "knit.R", "tools/home.R", "tools/kitlib.R", "menu.py", "opencode.json")   # no step of the menu asks an AI to change these
 
 
 GROWS = (".runs.log",)                                                          # the kit adds lines to it; nobody takes lines away
@@ -574,7 +575,7 @@ def s43():
         print("  The numbers of the 32 analyses are not here yet, so the menu cannot fill them in: step 4.2 makes them.")
     if gaps:                             # the computer copies the numbers, the learner writes the thoughts
         line = f"The {len(gaps)} analyses went from {min(gaps):.1f}% to {max(gaps):.1f}%."
-        if isinstance(me.get("gap_pct"), float) and r("lock.R", "--status", quiet=True, silent=True):      # else it belongs to another version of the plan
+        if all(isinstance(me.get(k), (int, float)) for k in ("gap_pct", "ci_low", "ci_high")) and r("lock.R", "--status", quiet=True, silent=True):      # else it belongs to another version of the plan
             line += f" Yours: {me['gap_pct']:.1f}% [{me['ci_low']:.1f}, {me['ci_high']:.1f}]."
         print(f"  {line}")
         notes = text("MY-NOTES.txt")

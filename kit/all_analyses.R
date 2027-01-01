@@ -35,9 +35,10 @@ all_main <- function() {
   # is the learner's analysis one of the 32? The same outcome, the same things held equal, all 397 people
   same_thing <- c("\\b(sexMale|sexFemale|sex|male)\\b" = "female", "\\blog_salary\\b" = "log(salary)")   # other names for the same column
   mine <- if (is.null(me)) NULL else tryCatch(stats::as.formula(Reduce(function(s, k) gsub(k, same_thing[[k]], s, perl = TRUE), names(same_thing), me$model), env = baseenv()), error = function(e) NULL)
-  one_of_them <- !is.null(mine) && identical(as.integer(me$n), SALARIES_N) && any(vapply(a$model, function(m) {
+  # the same number too: a weighted analysis has the same formula and is another analysis
+  one_of_them <- !is.null(mine) && identical(as.integer(me$n), SALARIES_N) && any(mapply(function(m, gap) {
     f <- stats::as.formula(m)
-    identical(deparse(f[[2]]), deparse(mine[[2]])) && setequal(attr(stats::terms(f), "term.labels"), attr(stats::terms(mine), "term.labels")) }, TRUE))
+    abs(gap - me$gap_pct) < 0.005 && identical(deparse(f[[2]]), deparse(mine[[2]])) && setequal(attr(stats::terms(f), "term.labels"), attr(stats::terms(mine), "term.labels")) }, a$model, a$gap))
   red <- "#98182a"; blue <- "#0f2347"
   grDevices::png("ALL-ANALYSES.png", width = 1600, height = 1250, res = 150)
   par(mar = c(12, 9, 3.5, 1), xpd = FALSE)
@@ -55,10 +56,13 @@ all_main <- function() {
   axis(1, at = c(8.5, 24.5), labels = c("rank left out (circles)", "same rank compared (diamonds)"), tick = FALSE, line = -.5)
   # below every dot: the other choices behind it. A filled square means yes
   what <- list("log scale (empty: dollars)" = a$log, "same discipline" = a$discipline, "same years since PhD" = a$phd, "same years of service" = a$service)
+  # the same squares for your own analysis, read from the model that was fitted
+  yours <- if (is.null(mine)) NULL else { v <- all.vars(mine[[3]]); c(grepl("log", paste(deparse(mine[[2]]), collapse = "")), c("discipline", "yrs.since.phd", "yrs.service") %in% v) }
   usr <- par("usr"); step <- (usr[4] - usr[3]) / par("pin")[2] * .2
   for (i in seq_along(what)) {
     y <- usr[3] - step * (i + 2)
     points(x, rep(y, length(x)), pch = ifelse(what[[i]], 15, 0), cex = .9, col = ifelse(a$rank_in, blue, red), xpd = NA)
+    if (!is.null(yours)) points(nrow(a) + 2, y, pch = if (yours[i]) 15 else 0, cex = .9, xpd = NA)
     text(usr[1], y, names(what)[i], adj = 1, cex = .75, xpd = NA)
   }
   mtext("Lines are 95% confidence intervals. Our own analyses, not 32 research teams. Data: Salaries, R package carData.", side = 1, line = 9.5, cex = .8, at = mean(xl) - 2)

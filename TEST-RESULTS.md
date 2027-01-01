@@ -1,12 +1,15 @@
 # What was tested, and what was not
 
-Version 1.0.1. The zip offered for download has SHA-256: 536d405ad44d006cfa05110483886f0195d35b4f33a72d42420e990513339416
+Version 1.0.2. The zip offered for download has SHA-256: c4f7034f58860255104843bfde03c69a4342d45783b67f931bb4901c57fb61c1
 
 Which version a row is about: rows dated 2026-12-26 were done with version 1.0.0 or a build before it, and were not repeated unless a later row says so.
-Rows dated 2026-12-31 or later were done with 1.0.1. What changed between the two: `CHANGELOG.md`.
+Rows dated 2026-12-31, and rows that name 1.0.1, were done with 1.0.1; rows that name 1.0.2 with this version. What changed: `CHANGELOG.md`.
 
 | What | Where | How we know | Result | Date |
 |---|---|---|---|---|
+| Kit tests: 19 of 20, as below, and the weighted analysis is no longer one of the 32. The one left out downloads pandoc; our connection was too slow for it | Windows 11, source folder of 1.0.2 | LOCAL-OS, and STUB for the AI steps | passed | 2027-01-01 |
+| One AI review of the plan (step 2.2, reviewer A) with the rules of 1.0.2: no web pages, no other folder, no commands | Windows 11, OpenCode | REAL-AI: nemotron-3.5-super-vl found all 6 planted errors; laguna-xs-2.1, gemini-3-flash-preview, gemini-3.5-flash-lite and gemini-flash-lite-latest found 2 to 4 | passed. Gemini-4-hydrogen, gemini-helium and nemotron-3.5-lightning wrote nothing within 5 minutes, so they left the list; OpenCode's own three free models wrote nothing either that day, but did on earlier days | 2027-01-01 |
+| The same reviewer, asked to open a web page | Windows 11, OpenCode | REAL-AI: gemini-3.5-flash-lite | refused by the rules, as intended | 2027-01-01 |
 | Start file, then every check and the whole route without an AI, on the unpacked zip of 1.0.1 | fresh computers at GitHub: Mac with an Apple chip, Mac with an Intel chip, Windows Server. R was installed by the test | REAL-OS: the workflow `real-computers.yml`; the same zip | passed on all three | 2027-01-01 |
 | Kit tests: 19 of 20, among them the whole route without an AI, the AI steps with a stand-in, damaged and locked files, a plan changed after the lock, pooling a class. The one left out downloads pandoc: our connection was too slow for it that day | Windows 11, R 4.4, source folder | LOCAL-OS, and STUB for the AI steps | passed | 2026-12-31 |
 | One AI review of the plan (step 2.2, reviewer A) in the new folder that holds only the plan, its helper script and the shuffled data | Windows 11, OpenCode | REAL-AI: deepseek-v4.1-flash-free, on a build just before the last corrections of 1.0.1 | found all 6 planted errors. Reviewer B and the repair (step 3.1) were not repeated with a real AI | 2026-12-31 |

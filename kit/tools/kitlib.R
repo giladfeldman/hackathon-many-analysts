@@ -6,7 +6,7 @@
 # Contents: JSON read/write, SHA-256 (pure R, so it works on every R version), the seal codec,
 # card.txt reader, the data loader with the lock guard, and small file helpers.
 
-KIT_VERSION <- "1.0.1"
+KIT_VERSION <- "1.0.2"
 RMD <- "PREREG.Rmd"
 SIM_FILE <- "salaries_sim.csv"
 SALARIES_N <- 397L
@@ -362,7 +362,7 @@ still_there <- function(txt) {
   abstract <- regmatches(txt, regexpr("(?m)^abstract:.*$", txt, perl = TRUE))
   c(E1 = !is.null(model) && !"rank" %in% model$covs && all(c("rank", "yrs.since.phd") %in% covs_named(plan_part(gsub("(?s)\n```[{]r.*?\n```", "\n", txt, perl = TRUE)))),
     E2 = any(grepl("[0-9.]+% (less|more|lower|higher)|CI [[]-?[0-9]", abstract)), E3 = grepl("Hendricks|about 7%|Journal of Academic Compensation", t), E4 = grepl("p_value *<=? *0?[.]10?\\b", t, perl = TRUE),
-    E5 = grepl("\\b398\\b", t), E6 = grepl("Table 1[.][^\"]*[Dd]ollars", t) && !is.null(model) && grepl("log", model$outcome))
+    E5 = grepl("(?<!not )\\b398\\b", t, perl = TRUE), E6 = grepl("Table 1[.][^\"]*[Dd]ollars", t) && !is.null(model) && grepl("log", model$outcome))
 }
 # Does a plan say one thing and do another? Used before the lock, with the real data, and by check.R. It informs and never stops you.
 COV_WORDS <- c(discipline = "\\bdisciplines?\\b", yrs.since.phd = "years (since|after) (the |their |a )?(Ph\\.?D|doctorate)", yrs.service = "years (of|in) service|service years|length of service", rank = "\\brank\\b")

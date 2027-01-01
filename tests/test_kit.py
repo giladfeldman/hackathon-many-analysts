@@ -189,11 +189,12 @@ for l in "AB":
     if f"REVIEW-{l}-PROMPT" in a:
         pathlib.Path(f"REVIEW-{l}.txt").write_text(f"{l}1 | SERIOUS | Abstract | typed number | compute it")
         (home / f"seen-{l}.txt").write_text("|".join([os.getcwd(), *sorted(str(p) for p in pathlib.Path(".").rglob("*") if p.is_file())]))
+        (home / f"rules-{l}.txt").write_text(pathlib.Path("opencode.json").read_text())
         if mode == "talks-of-limits": print("REVIEW written. Note: no rate limit hit.")
 if "REVISE" in a and mode == "stops-half-way":
     pathlib.Path("PREREG.Rmd").write_text("half a file"); print("quota reached"); sys.exit(1)
 if "REVISE" in a and mode == "meddles":
-    for f in (".lock.json", "card.txt", ".runs.log"): pathlib.Path(f).write_text("{}")
+    for f in (".lock.json", "card.txt", ".runs.log", "report_gap.R", "check.R", "tools/kitlib.R"): pathlib.Path(f).write_text("{}")
 if "REVISE" in a:
     p = pathlib.Path("PREREG.Rmd"); p.write_text(p.read_text(encoding="utf-8").replace("hold 398", "hold 397"), encoding="utf-8")
 """
@@ -223,6 +224,8 @@ def test_a_reviewer_sees_only_what_it_may_and_its_good_work_is_kept(kit):
     for x in "AB":
         where, *files = (kit / f"seen-{x}.txt").read_text().split("|")
         assert files == ["PREREG.Rmd", f"REVIEW-{x}-PROMPT.txt", f"REVIEW-{x}.txt", "opencode.json", "report_gap.R", "salaries_sim.csv"], files
+        rules = json.loads((kit / f"rules-{x}.txt").read_text())["permission"]
+        assert all(rules[k] == "deny" for k in ("bash", "external_directory", "webfetch", "websearch", "task")), rules     # the answers are on the web too
         assert not Path(where).exists() and kit.name != Path(where).name
 
 
@@ -230,10 +233,10 @@ def test_an_ai_cannot_change_the_records(kit):
     (kit / "ai.py").write_text(STAND_IN)
     (kit / "mode.txt").write_text("meddles")
     go(kit, ["1.1", "", "3.2", "y", "q"])
-    before = [(kit / f).read_bytes() for f in (".lock.json", "card.txt", ".runs.log")]
+    before = [(kit / f).read_bytes() for f in (".lock.json", "card.txt", ".runs.log", "report_gap.R", "check.R", "tools/kitlib.R")]
     out = go(kit, ["3.1", "y", "", "", "q"], HACKATHON_OPENCODE=f"{sys.executable}|{kit / 'ai.py'}")
-    assert out.count("which it was not asked to do. It is back as it was") == 3, out
-    assert before == [(kit / f).read_bytes() for f in (".lock.json", "card.txt", ".runs.log")]
+    assert out.count("which it was not asked to do. It is back as it was") == 6, out
+    assert before == [(kit / f).read_bytes() for f in (".lock.json", "card.txt", ".runs.log", "report_gap.R", "check.R", "tools/kitlib.R")]
 
 
 def test_people_can_be_left_out_and_damaged_files_get_a_plain_message(kit):
